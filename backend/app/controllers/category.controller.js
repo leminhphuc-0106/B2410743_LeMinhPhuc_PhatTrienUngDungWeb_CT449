@@ -2,6 +2,7 @@ const ApiError = require("../api_error");
 const CategoryService = require("../services/category.service");
 const MongoDB = require("../utils/mongodb.util");
 
+// Hàm create.
 exports.create = async (req, res, next) => {
   try {
     const { TenTheLoai, MoTa } = req.body;
@@ -23,6 +24,7 @@ exports.create = async (req, res, next) => {
   }
 };
 
+// Hàm findAll.
 exports.findAll = async (req, res, next) => {
   try {
     const categoryService = new CategoryService(MongoDB.client);
@@ -35,6 +37,7 @@ exports.findAll = async (req, res, next) => {
   }
 };
 
+// Hàm findByName.
 exports.findByName = async (req, res, next) => {
   try {
     const { name } = req.params;
@@ -53,6 +56,7 @@ exports.findByName = async (req, res, next) => {
   }
 };
 
+// Hàm findById.
 exports.findById = async (req, res, next) => {
   try {
     const categoryService = new CategoryService(MongoDB.client);
@@ -69,6 +73,7 @@ exports.findById = async (req, res, next) => {
   }
 };
 
+// Hàm update.
 exports.update = async (req, res, next) => {
   try {
     const { TenTheLoai, MoTa } = req.body;
@@ -97,6 +102,7 @@ exports.update = async (req, res, next) => {
   }
 };
 
+// Hàm delete.
 exports.delete = async (req, res, next) => {
   try {
     const categoryService = new CategoryService(MongoDB.client);
@@ -112,19 +118,5 @@ exports.delete = async (req, res, next) => {
   } catch (error) {
     console.error("Delete category error:", error);
     return next(new ApiError(500, "Lỗi khi xóa thể loại."));
-  }
-};
-
-exports.deleteAll = async (req, res, next) => {
-  try {
-    const categoryService = new CategoryService(MongoDB.client);
-    const deletedCount = await categoryService.deleteAll();
-
-    return res.send({
-      message: `Đã xóa ${deletedCount} thể loại.`,
-    });
-  } catch (error) {
-    console.error("Delete all categories error:", error);
-    return next(new ApiError(500, "Lỗi khi xóa tất cả thể loại."));
   }
 };

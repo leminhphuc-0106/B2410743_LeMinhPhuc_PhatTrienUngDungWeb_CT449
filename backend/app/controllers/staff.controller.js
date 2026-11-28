@@ -6,8 +6,10 @@ const MongoDB = require("../utils/mongodb.util");
 
 const authService = new AuthService();
 
+// Hàm register.
 exports.register = async (req, res, next) => {
-  const { HoTenNV, Email, Password, ChucVu, Diachi, SoDienThoai } = req.body;
+  const { HoTenNV, Email, Password, ChucVu, Diachi, SoDienThoai, HinhAnh } =
+    req.body;
 
   if (!HoTenNV || !Email || !Password) {
     return next(
@@ -32,6 +34,7 @@ exports.register = async (req, res, next) => {
       ChucVu,
       Diachi,
       SoDienThoai,
+      HinhAnh,
     });
 
     const { Password: _password, ...safeStaff } = result;
@@ -46,6 +49,7 @@ exports.register = async (req, res, next) => {
   }
 };
 
+// Hàm login.
 exports.login = async (req, res, next) => {
   const { Email, Password } = req.body;
 
@@ -75,6 +79,7 @@ exports.login = async (req, res, next) => {
   }
 };
 
+// Hàm update.
 exports.update = async (req, res, next) => {
   try {
     const staffService = new StaffService(MongoDB.client);
@@ -111,6 +116,7 @@ exports.update = async (req, res, next) => {
   }
 };
 
+// Hàm getProfile.
 exports.getProfile = async (req, res, next) => {
   try {
     const staffService = new StaffService(MongoDB.client);
@@ -129,6 +135,7 @@ exports.getProfile = async (req, res, next) => {
   }
 };
 
+// Hàm getById.
 exports.getById = async (req, res, next) => {
   try {
     const staffService = new StaffService(MongoDB.client);
@@ -147,11 +154,13 @@ exports.getById = async (req, res, next) => {
   }
 };
 
+// Hàm getAll.
 exports.getAll = async (req, res, next) => {
   try {
     const staffService = new StaffService(MongoDB.client);
     const staffs = await staffService.findAll();
 
+    // Hàm callback xử lý từng phần tử.
     const safeStaffs = staffs.map(({ Password, ...staff }) => staff);
 
     return res.send(safeStaffs);
@@ -161,6 +170,7 @@ exports.getAll = async (req, res, next) => {
   }
 };
 
+// Hàm deleteById.
 exports.deleteById = async (req, res, next) => {
   try {
     const staffService = new StaffService(MongoDB.client);

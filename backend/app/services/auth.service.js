@@ -8,11 +8,14 @@ const PASSWORD_FIELDS = {
 };
 
 class AuthService {
+  // Hàm đăng nhập
   async login(accountService, Email, password, accountType) {
     const account = await accountService.findByEmail(Email);
 
+    // Trả về null nếu không tìm thấy account
     if (!account) return null;
 
+    // Kiểm tra mật khẩu
     const passwordField = PASSWORD_FIELDS[accountType] || "MatKhau";
     const hashedPassword = account[passwordField];
 
@@ -22,16 +25,18 @@ class AuthService {
 
     if (!isMatch) return null;
 
+
     const id = account.MSNV || account.MaDocGia || account._id;
     const payload = {
       id: id.toString(),
       accountType,
     };
-
+    // Kiểm tra loại người dùng
     if (accountType === "nhanvien") {
       payload.ChucVu = account.ChucVu;
     }
 
+    // Cấp JWT phù hợp cho người dùng
     const token = jwt.sign(payload, config.auth.jwtSecret, {
       expiresIn: "1d",
     });

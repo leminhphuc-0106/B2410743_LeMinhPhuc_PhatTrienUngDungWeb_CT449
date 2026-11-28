@@ -4,10 +4,12 @@ const { toObjectId, toDate, toNumber, removeUndefined } = require("../utils/mong
 const DEFAULT_STATUS = "Chưa thanh toán";
 
 class FineService {
+  // Hàm khởi tạo.
   constructor(client) {
     this.Fine = client.db().collection("PhieuPhat");
   }
 
+// Hàm extractFineData.
   extractFineData(payload) {
     return removeUndefined({
       MaNV: toObjectId(payload.MaNV) ?? undefined,
@@ -20,6 +22,7 @@ class FineService {
     });
   }
 
+// Hàm create.
   async create(payload) {
     const fine = this.extractFineData(payload);
 
@@ -36,16 +39,19 @@ class FineService {
     return { _id: result.insertedId, ...fine };
   }
 
+// Hàm find.
   async find(filter = {}) {
     return await this.Fine.find(filter).toArray();
   }
 
+// Hàm findById.
   async findById(id) {
     if (!ObjectId.isValid(id)) return null;
 
     return await this.Fine.findOne({ MaPhat: new ObjectId(id) });
   }
 
+// Hàm findByReaderId.
   async findByReaderId(MaDocGia) {
     const maDocGia = toObjectId(MaDocGia);
 
@@ -56,6 +62,7 @@ class FineService {
     return await this.find({ MaDocGia: maDocGia });
   }
 
+// Hàm findByBookId.
   async findByBookId(MaSach) {
     const maSach = toObjectId(MaSach);
 
@@ -66,6 +73,7 @@ class FineService {
     return await this.find({ MaSach: maSach });
   }
 
+// Hàm findByEmployeeId.
   async findByEmployeeId(MaNV) {
     const maNV = toObjectId(MaNV);
 
@@ -76,6 +84,7 @@ class FineService {
     return await this.find({ MaNV: maNV });
   }
 
+// Hàm update.
   async update(id, payload) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -94,6 +103,7 @@ class FineService {
     );
   }
 
+// Hàm delete.
   async delete(id) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -102,11 +112,7 @@ class FineService {
     });
   }
 
-  async deleteAll() {
-    const result = await this.Fine.deleteMany({});
-    return result.deletedCount;
-  }
-
+// Hàm findAll.
   async findAll() {
     return await this.Fine.aggregate([
       {
@@ -173,6 +179,7 @@ class FineService {
     ]).toArray();
   }
 
+// Hàm getTotalFineAmount.
   async getTotalFineAmount() {
     const result = await this.Fine.aggregate([
       {
@@ -186,6 +193,7 @@ class FineService {
     return result.length > 0 ? result[0].totalAmount : 0;
   }
 
+// Hàm getUnpaidCount.
   async getUnpaidCount() {
     return await this.Fine.countDocuments({
       TrangThaiThanhToan: DEFAULT_STATUS,

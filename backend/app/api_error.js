@@ -1,4 +1,5 @@
 class ApiError extends Error {
+  // Hàm khởi tạo.
   constructor(statusCode, message) {
     super();
     this.statusCode = statusCode;

@@ -4,6 +4,7 @@ const MongoDB = require("../utils/mongodb.util");
 
 const PAYMENT_STATUS = ["Chưa thanh toán", "Đã thanh toán"];
 
+// Hàm create.
 exports.create = async (req, res, next) => {
   try {
     const { MaNV, MaSach, MaDocGia, LyDoPhat, SoTienPhat, TrangThaiThanhToan } =
@@ -45,6 +46,7 @@ exports.create = async (req, res, next) => {
   }
 };
 
+// Hàm findAll.
 exports.findAll = async (req, res, next) => {
   try {
     const fineService = new FineService(MongoDB.client);
@@ -57,6 +59,7 @@ exports.findAll = async (req, res, next) => {
   }
 };
 
+// Hàm findOne.
 exports.findOne = async (req, res, next) => {
   try {
     const fineService = new FineService(MongoDB.client);
@@ -73,6 +76,7 @@ exports.findOne = async (req, res, next) => {
   }
 };
 
+// Hàm findByReader.
 exports.findByReader = async (req, res, next) => {
   try {
     const fineService = new FineService(MongoDB.client);
@@ -89,6 +93,7 @@ exports.findByReader = async (req, res, next) => {
   }
 };
 
+// Hàm update.
 exports.update = async (req, res, next) => {
   try {
     const { TrangThaiThanhToan } = req.body;
@@ -122,6 +127,7 @@ exports.update = async (req, res, next) => {
   }
 };
 
+// Hàm delete.
 exports.delete = async (req, res, next) => {
   try {
     const fineService = new FineService(MongoDB.client);

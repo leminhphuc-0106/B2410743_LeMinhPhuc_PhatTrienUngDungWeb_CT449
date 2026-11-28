@@ -2,10 +2,12 @@ const { ObjectId } = require("mongodb");
 const { removeUndefined } = require("../utils/mongo.util");
 
 class StaffService {
+  // Hàm khởi tạo.
   constructor(client) {
     this.Staff = client.db().collection("NhanVien");
   }
 
+// Hàm extractStaffData.
   extractStaffData(payload) {
     return removeUndefined({
       HoTenNV: payload.HoTenNV?.trim(),
@@ -14,9 +16,11 @@ class StaffService {
       ChucVu: payload.ChucVu,
       Diachi: payload.Diachi,
       SoDienThoai: payload.SoDienThoai,
+      HinhAnh: payload.HinhAnh ?? null,
     });
   }
 
+// Hàm create.
   async create(payload) {
     const staff = this.extractStaffData(payload);
 
@@ -27,16 +31,19 @@ class StaffService {
     return { _id: result.insertedId, ...staff };
   }
 
+// Hàm find.
   async find(filter = {}) {
     return await this.Staff.find(filter).toArray();
   }
 
+// Hàm findById.
   async findById(id) {
     if (!ObjectId.isValid(id)) return null;
 
     return await this.Staff.findOne({ MSNV: new ObjectId(id) });
   }
 
+// Hàm findByEmail.
   async findByEmail(Email) {
     if (!Email) return null;
 
@@ -45,12 +52,14 @@ class StaffService {
     });
   }
 
+// Hàm findByName.
   async findByName(name) {
     return await this.Staff.find({
       HoTenNV: { $regex: name, $options: "i" },
     }).toArray();
   }
 
+// Hàm update.
   async update(id, payload) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -69,6 +78,7 @@ class StaffService {
     );
   }
 
+// Hàm delete.
   async delete(id) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -77,14 +87,11 @@ class StaffService {
     });
   }
 
+// Hàm findAll.
   async findAll() {
     return await this.Staff.find({}).toArray();
   }
 
-  async deleteAll() {
-    const result = await this.Staff.deleteMany({});
-    return result.deletedCount;
-  }
 }
 
 module.exports = StaffService;

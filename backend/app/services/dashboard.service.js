@@ -1,4 +1,5 @@
 class DashboardService {
+  // Hàm khởi tạo.
   constructor(client) {
     this.Reader = client.db().collection("DocGia");
     this.Book = client.db().collection("Sach");
@@ -7,6 +8,7 @@ class DashboardService {
     this.Fine = client.db().collection("PhieuPhat");
   }
 
+// Hàm getOverview.
   async getOverview() {
     const totalReaders = await this.Reader.countDocuments();
     const totalBooks = await this.Book.countDocuments();

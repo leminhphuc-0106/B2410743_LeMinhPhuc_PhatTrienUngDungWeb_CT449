@@ -6,9 +6,19 @@ const MongoDB = require("../utils/mongodb.util");
 
 const authService = new AuthService();
 
+// Hàm register.
 exports.register = async (req, res, next) => {
-  const { HoLot, Ten, NgaySinh, Phai, DiaChi, DienThoai, Email, MatKhau } =
-    req.body;
+  const {
+    HoLot,
+    Ten,
+    NgaySinh,
+    Phai,
+    DiaChi,
+    DienThoai,
+    Email,
+    MatKhau,
+    HinhAnh,
+  } = req.body;
 
   if (!HoLot || !Ten || !Email || !MatKhau) {
     return next(
@@ -35,6 +45,7 @@ exports.register = async (req, res, next) => {
       DienThoai,
       Email,
       MatKhau: hashedPassword,
+      HinhAnh,
     });
 
     const { MatKhau: _matKhau, ...safeReader } = result;
@@ -49,6 +60,7 @@ exports.register = async (req, res, next) => {
   }
 };
 
+// Hàm login.
 exports.login = async (req, res, next) => {
   const { Email, MatKhau } = req.body;
 
@@ -78,6 +90,7 @@ exports.login = async (req, res, next) => {
   }
 };
 
+// Hàm update.
 exports.update = async (req, res, next) => {
   try {
     const readerService = new ReaderService(MongoDB.client);
@@ -114,6 +127,7 @@ exports.update = async (req, res, next) => {
   }
 };
 
+// Hàm getProfile.
 exports.getProfile = async (req, res, next) => {
   try {
     const readerService = new ReaderService(MongoDB.client);
@@ -132,6 +146,7 @@ exports.getProfile = async (req, res, next) => {
   }
 };
 
+// Hàm getById.
 exports.getById = async (req, res, next) => {
   try {
     const readerService = new ReaderService(MongoDB.client);
@@ -150,11 +165,13 @@ exports.getById = async (req, res, next) => {
   }
 };
 
+// Hàm getAll.
 exports.getAll = async (req, res, next) => {
   try {
     const readerService = new ReaderService(MongoDB.client);
     const readers = await readerService.findAll();
 
+    // Hàm callback xử lý từng phần tử.
     const safeReaders = readers.map(({ MatKhau, ...reader }) => reader);
 
     return res.send(safeReaders);
@@ -164,6 +181,7 @@ exports.getAll = async (req, res, next) => {
   }
 };
 
+// Hàm deleteById.
 exports.deleteById = async (req, res, next) => {
   try {
     const readerService = new ReaderService(MongoDB.client);

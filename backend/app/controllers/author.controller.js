@@ -2,6 +2,7 @@ const ApiError = require("../api_error");
 const AuthorService = require("../services/author.service");
 const MongoDB = require("../utils/mongodb.util");
 
+// Hàm create.
 exports.create = async (req, res, next) => {
   try {
     const { TenTG, QuocTich } = req.body;
@@ -23,6 +24,7 @@ exports.create = async (req, res, next) => {
   }
 };
 
+// Hàm find.
 exports.find = async (req, res, next) => {
   try {
     const authorService = new AuthorService(MongoDB.client);
@@ -35,6 +37,7 @@ exports.find = async (req, res, next) => {
   }
 };
 
+// Hàm findByName.
 exports.findByName = async (req, res, next) => {
   try {
     const authorService = new AuthorService(MongoDB.client);
@@ -47,6 +50,7 @@ exports.findByName = async (req, res, next) => {
   }
 };
 
+// Hàm findById.
 exports.findById = async (req, res, next) => {
   try {
     const authorService = new AuthorService(MongoDB.client);
@@ -63,6 +67,7 @@ exports.findById = async (req, res, next) => {
   }
 };
 
+// Hàm update.
 exports.update = async (req, res, next) => {
   try {
     const authorService = new AuthorService(MongoDB.client);
@@ -82,6 +87,7 @@ exports.update = async (req, res, next) => {
   }
 };
 
+// Hàm deleteById.
 exports.deleteById = async (req, res, next) => {
   try {
     const authorService = new AuthorService(MongoDB.client);
@@ -100,21 +106,7 @@ exports.deleteById = async (req, res, next) => {
   }
 };
 
-exports.deleteAll = async (req, res, next) => {
-  try {
-    const authorService = new AuthorService(MongoDB.client);
-    const deletedCount = await authorService.deleteAll();
-
-    return res.send({
-      message: `Đã xóa ${deletedCount} tác giả`,
-      data: deletedCount,
-    });
-  } catch (error) {
-    console.error("Delete all authors error:", error);
-    return next(new ApiError(500, "Lỗi khi xóa toàn bộ tác giả"));
-  }
-};
-
+// Hàm getAll.
 exports.getAll = async (req, res, next) => {
   try {
     const authorService = new AuthorService(MongoDB.client);

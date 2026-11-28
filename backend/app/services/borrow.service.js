@@ -1,6 +1,7 @@
 const { toObjectId, toDate, removeUndefined } = require("../utils/mongo.util");
 
 class BorrowService {
+  // Hàm khởi tạo.
   constructor(client) {
     this.Borrow = client.db().collection("TheoDoiMuonSach");
     this.Book = client.db().collection("Sach");
@@ -8,6 +9,7 @@ class BorrowService {
     this.Counter = client.db().collection("Counters");
   }
 
+// Hàm requireObjectId.
   requireObjectId(value, fieldName) {
     const objectId = toObjectId(value);
 
@@ -18,6 +20,7 @@ class BorrowService {
     return objectId;
   }
 
+// Hàm extractBorrowData.
   extractBorrowData(payload) {
     const ngayMuon = payload.NgayMuon ? toDate(payload.NgayMuon) : new Date();
 
@@ -44,6 +47,7 @@ class BorrowService {
     });
   }
 
+// Hàm getNextMaTheoDoi.
   async getNextMaTheoDoi() {
     const result = await this.Counter.findOneAndUpdate(
       { _id: "MaTheoDoi" },
@@ -54,6 +58,7 @@ class BorrowService {
     return result.sequence_value;
   }
 
+// Hàm create.
   async create(payload) {
     const borrow = this.extractBorrowData(payload);
 
@@ -89,15 +94,18 @@ class BorrowService {
     };
   }
 
+// Hàm find.
   async find(filter = {}) {
     return await this.Borrow.find(filter).toArray();
   }
 
+// Hàm toMaTheoDoi.
   toMaTheoDoi(id) {
     const maTheoDoi = Number(id);
     return Number.isInteger(maTheoDoi) ? maTheoDoi : null;
   }
 
+// Hàm findById.
   async findById(id) {
     const maTheoDoi = this.toMaTheoDoi(id);
 
@@ -106,6 +114,7 @@ class BorrowService {
     return await this.Borrow.findOne({ MaTheoDoi: maTheoDoi });
   }
 
+// Hàm detailPipeline.
   detailPipeline(filter = {}) {
     return [
       { $match: filter },
@@ -173,10 +182,12 @@ class BorrowService {
     ];
   }
 
+// Hàm findWithDetails.
   async findWithDetails(filter = {}) {
     return await this.Borrow.aggregate(this.detailPipeline(filter)).toArray();
   }
 
+// Hàm findByReader.
   async findByReader(MaDocGia) {
     const maDocGia = toObjectId(MaDocGia);
 
@@ -220,6 +231,7 @@ class BorrowService {
     return result;
   }
 
+// Hàm update.
   async update(id, payload) {
     const maTheoDoi = this.toMaTheoDoi(id);
 
@@ -266,6 +278,7 @@ class BorrowService {
     );
   }
 
+// Hàm delete.
   async delete(id) {
     const maTheoDoi = this.toMaTheoDoi(id);
 
@@ -289,11 +302,7 @@ class BorrowService {
     return result;
   }
 
-  async deleteAll() {
-    const result = await this.Borrow.deleteMany({});
-    return result.deletedCount;
-  }
-
+// Hàm findAll.
   async findAll() {
     return await this.Borrow.find({}).toArray();
   }

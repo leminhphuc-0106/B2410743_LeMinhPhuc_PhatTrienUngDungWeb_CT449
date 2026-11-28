@@ -2,6 +2,7 @@ const ApiError = require("../api_error");
 const DashboardService = require("../services/dashboard.service");
 const MongoDB = require("../utils/mongodb.util");
 
+// Hàm getOverview.
 exports.getOverview = async (req, res, next) => {
   try {
     const dashboardService = new DashboardService(MongoDB.client);

@@ -2,11 +2,13 @@ const { ObjectId } = require("mongodb");
 const { toObjectId, toNumber, removeUndefined } = require("../utils/mongo.util");
 
 class BookService {
+  // Hàm khởi tạo.
   constructor(client) {
     this.Book = client.db().collection("Sach");
     this.Borrow = client.db().collection("TheoDoiMuonSach");
   }
 
+// Hàm extractBookData.
   extractBookData(payload) {
     return removeUndefined({
       TenSach: payload.TenSach?.trim(),
@@ -17,9 +19,11 @@ class BookService {
       MaNXB: toObjectId(payload.MaNXB) ?? undefined,
       TacGia: toNumber(payload.TacGia),
       MaTheLoai: toObjectId(payload.MaTheLoai) ?? undefined,
+      HinhAnh: payload.HinhAnh ?? null,
     });
   }
 
+// Hàm create.
   async create(payload) {
     const book = this.extractBookData(payload);
 
@@ -36,16 +40,19 @@ class BookService {
     return { _id: result.insertedId, ...book };
   }
 
+// Hàm find.
   async find(filter = {}) {
     return await this.Book.find(filter).toArray();
   }
 
+// Hàm findByTitle.
   async findByTitle(TenSach) {
     return await this.find({
       TenSach: { $regex: new RegExp(TenSach, "i") },
     });
   }
 
+// Hàm detailPipeline.
   detailPipeline(filter = {}) {
     return [
       { $match: filter },
@@ -102,6 +109,7 @@ class BookService {
           MaNXB: 1,
           TacGia: 1,
           MaTheLoai: 1,
+          HinhAnh: 1,
           TenNXB: "$nhaXuatBan.TenNXB",
           TenTheLoai: "$theLoai.TenTheLoai",
           TenTG: "$tacGia.TenTG",
@@ -110,6 +118,7 @@ class BookService {
     ];
   }
 
+// Hàm findById.
   async findById(id) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -120,6 +129,7 @@ class BookService {
     return result[0] || null;
   }
 
+// Hàm update.
   async update(id, payload) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -136,6 +146,7 @@ class BookService {
     );
   }
 
+// Hàm delete.
   async delete(id) {
     if (!ObjectId.isValid(id)) {
       throw new Error("ID không hợp lệ.");
@@ -158,11 +169,7 @@ class BookService {
     return result;
   }
 
-  async deleteAll() {
-    const result = await this.Book.deleteMany({});
-    return result.deletedCount;
-  }
-
+// Hàm findAll.
   async findAll(MaTheLoai) {
     const filter = {};
 
@@ -179,6 +186,7 @@ class BookService {
     return await this.Book.aggregate(this.detailPipeline(filter)).toArray();
   }
 
+// Hàm findWithDetails.
   async findWithDetails(filter = {}) {
     return await this.Book.aggregate(this.detailPipeline(filter)).toArray();
   }

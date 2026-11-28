@@ -2,10 +2,12 @@ const { ObjectId } = require("mongodb");
 const { toObjectId, toDate, toNumber, removeUndefined } = require("../utils/mongo.util");
 
 class CommentService {
+  // Hàm khởi tạo.
   constructor(client) {
     this.Comment = client.db().collection("DanhGiaSach");
   }
 
+// Hàm extractCommentData.
   extractCommentData(payload) {
     return removeUndefined({
       MaDocGia: toObjectId(payload.MaDocGia) ?? undefined,
@@ -16,6 +18,7 @@ class CommentService {
     });
   }
 
+// Hàm create.
   async create(payload) {
     const comment = this.extractCommentData(payload);
 
@@ -37,10 +40,12 @@ class CommentService {
     return { _id: result.insertedId, ...comment };
   }
 
+// Hàm find.
   async find(filter = {}) {
     return await this.Comment.find(filter).toArray();
   }
 
+// Hàm detailPipeline.
   detailPipeline(filter = {}) {
     return [
       { $match: filter },
@@ -90,6 +95,7 @@ class CommentService {
     ];
   }
 
+// Hàm findByBookId.
   async findByBookId(MaSach) {
     const maSach = toObjectId(MaSach);
 
@@ -102,6 +108,7 @@ class CommentService {
     ).toArray();
   }
 
+// Hàm findByReaderId.
   async findByReaderId(MaDocGia) {
     const maDocGia = toObjectId(MaDocGia);
 
@@ -114,12 +121,14 @@ class CommentService {
     ).toArray();
   }
 
+// Hàm findById.
   async findById(id) {
     if (!ObjectId.isValid(id)) return null;
 
     return await this.Comment.findOne({ MaDanhGia: new ObjectId(id) });
   }
 
+// Hàm update.
   async update(id, payload) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -138,6 +147,7 @@ class CommentService {
     );
   }
 
+// Hàm delete.
   async delete(id) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -146,11 +156,7 @@ class CommentService {
     });
   }
 
-  async deleteAll() {
-    const result = await this.Comment.deleteMany({});
-    return result.deletedCount;
-  }
-
+// Hàm findAll.
   async findAll() {
     return await this.Comment.aggregate(this.detailPipeline()).toArray();
   }

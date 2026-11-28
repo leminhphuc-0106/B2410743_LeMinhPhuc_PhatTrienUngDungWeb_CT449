@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const config = require("../config");
 
+// Hàm verifyToken.
 const verifyToken = (req, res, next) => {
   const token = req.headers["authorization"];
 

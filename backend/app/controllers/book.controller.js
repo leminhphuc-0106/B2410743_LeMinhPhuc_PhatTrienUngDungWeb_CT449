@@ -2,6 +2,7 @@ const ApiError = require("../api_error");
 const BookService = require("../services/book.service");
 const MongoDB = require("../utils/mongodb.util");
 
+// Hàm create.
 exports.create = async (req, res, next) => {
   try {
     if (!req.body.TenSach || !req.body.TenSach.trim()) {
@@ -21,6 +22,7 @@ exports.create = async (req, res, next) => {
   }
 };
 
+// Hàm findAll.
 exports.findAll = async (req, res, next) => {
   try {
     const bookService = new BookService(MongoDB.client);
@@ -37,6 +39,7 @@ exports.findAll = async (req, res, next) => {
   }
 };
 
+// Hàm findOne.
 exports.findOne = async (req, res, next) => {
   try {
     const bookService = new BookService(MongoDB.client);
@@ -53,6 +56,7 @@ exports.findOne = async (req, res, next) => {
   }
 };
 
+// Hàm findByTitle.
 exports.findByTitle = async (req, res, next) => {
   try {
     const { TenSach } = req.query;
@@ -71,6 +75,7 @@ exports.findByTitle = async (req, res, next) => {
   }
 };
 
+// Hàm update.
 exports.update = async (req, res, next) => {
   try {
     const bookService = new BookService(MongoDB.client);
@@ -90,6 +95,7 @@ exports.update = async (req, res, next) => {
   }
 };
 
+// Hàm delete.
 exports.delete = async (req, res, next) => {
   try {
     const bookService = new BookService(MongoDB.client);
@@ -117,20 +123,7 @@ exports.delete = async (req, res, next) => {
   }
 };
 
-exports.deleteAll = async (req, res, next) => {
-  try {
-    const bookService = new BookService(MongoDB.client);
-    const deletedCount = await bookService.deleteAll();
-
-    return res.send({
-      message: `Đã xóa ${deletedCount} sách.`,
-    });
-  } catch (error) {
-    console.error("Delete all books error:", error);
-    return next(new ApiError(500, "Lỗi khi xóa danh sách sách."));
-  }
-};
-
+// Hàm findWithDetails.
 exports.findWithDetails = async (req, res, next) => {
   try {
     const bookService = new BookService(MongoDB.client);

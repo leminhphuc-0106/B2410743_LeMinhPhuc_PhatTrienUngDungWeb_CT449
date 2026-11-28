@@ -14,7 +14,7 @@ const config = {
     uri: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/book_borrowing",
   },
   auth: {
-    jwtSecret: process.env.JWT_SECRET || "khoa_cua_thu_vien",
+    jwtSecret: process.env.JWT_SECRET || "khoa_cua_thu_vien_he_thong",
   },
 };
 

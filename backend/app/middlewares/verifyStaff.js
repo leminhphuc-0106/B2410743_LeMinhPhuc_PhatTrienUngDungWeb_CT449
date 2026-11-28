@@ -1,3 +1,4 @@
+// Hàm verifyStaff.
 const verifyStaff = (req, res, next) => {
   const { id, accountType, ChucVu } = req.user;
 

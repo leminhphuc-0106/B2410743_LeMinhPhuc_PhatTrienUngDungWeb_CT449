@@ -2,10 +2,12 @@ const { ObjectId } = require("mongodb");
 const { removeUndefined } = require("../utils/mongo.util");
 
 class PublisherService {
+  // Hàm khởi tạo.
   constructor(client) {
     this.Publisher = client.db().collection("NhaXuatBan");
   }
 
+// Hàm extractPublisherData.
   extractPublisherData(payload) {
     return removeUndefined({
       TenNXB: payload.TenNXB?.trim(),
@@ -13,6 +15,7 @@ class PublisherService {
     });
   }
 
+// Hàm create.
   async create(payload) {
     const publisher = this.extractPublisherData(payload);
 
@@ -31,22 +34,26 @@ class PublisherService {
     return { _id: result.insertedId, ...publisher };
   }
 
+// Hàm find.
   async find(filter = {}) {
     return await this.Publisher.find(filter).toArray();
   }
 
+// Hàm findByName.
   async findByName(name) {
     return await this.Publisher.find({
       TenNXB: { $regex: new RegExp(name, "i") },
     }).toArray();
   }
 
+// Hàm findById.
   async findById(id) {
     if (!ObjectId.isValid(id)) return null;
 
     return await this.Publisher.findOne({ MaNXB: new ObjectId(id) });
   }
 
+// Hàm update.
   async update(id, payload) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -63,6 +70,7 @@ class PublisherService {
     );
   }
 
+// Hàm delete.
   async delete(id) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -71,11 +79,8 @@ class PublisherService {
     });
   }
 
-  async deleteAll() {
-    const result = await this.Publisher.deleteMany({});
-    return result.deletedCount;
-  }
 
+// Hàm findAll.
   async findAll() {
     return await this.Publisher.find({}).toArray();
   }

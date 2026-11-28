@@ -2,10 +2,12 @@ const { ObjectId } = require("mongodb");
 const { removeUndefined } = require("../utils/mongo.util");
 
 class CategoryService {
+  // Hàm khởi tạo.
   constructor(client) {
     this.Category = client.db().collection("TheLoai");
   }
 
+// Hàm extractCategoryData.
   extractCategoryData(payload) {
     return removeUndefined({
       TenTheLoai: payload.TenTheLoai?.trim(),
@@ -13,6 +15,7 @@ class CategoryService {
     });
   }
 
+// Hàm create.
   async create(payload) {
     const category = this.extractCategoryData(payload);
 
@@ -31,22 +34,26 @@ class CategoryService {
     return { _id: result.insertedId, ...category };
   }
 
+// Hàm find.
   async find(filter = {}) {
     return await this.Category.find(filter).toArray();
   }
 
+// Hàm findByName.
   async findByName(name) {
     return await this.Category.find({
       TenTheLoai: { $regex: new RegExp(name, "i") },
     }).toArray();
   }
 
+// Hàm findById.
   async findById(id) {
     if (!ObjectId.isValid(id)) return null;
 
     return await this.Category.findOne({ MaTheLoai: new ObjectId(id) });
   }
 
+// Hàm update.
   async update(id, payload) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -63,6 +70,7 @@ class CategoryService {
     );
   }
 
+// Hàm delete.
   async delete(id) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -71,11 +79,8 @@ class CategoryService {
     });
   }
 
-  async deleteAll() {
-    const result = await this.Category.deleteMany({});
-    return result.deletedCount;
-  }
 
+// Hàm findAll.
   async findAll() {
     return await this.Category.find({}).toArray();
   }

@@ -2,6 +2,7 @@ const ApiError = require("../api_error");
 const CommentService = require("../services/comment.service");
 const MongoDB = require("../utils/mongodb.util");
 
+// Hàm create.
 exports.create = async (req, res, next) => {
   try {
     const { MaDocGia, MaSach, SoSao, NhanXet } = req.body;
@@ -32,6 +33,7 @@ exports.create = async (req, res, next) => {
   }
 };
 
+// Hàm findAll.
 exports.findAll = async (req, res, next) => {
   try {
     const commentService = new CommentService(MongoDB.client);
@@ -44,6 +46,7 @@ exports.findAll = async (req, res, next) => {
   }
 };
 
+// Hàm findByBook.
 exports.findByBook = async (req, res, next) => {
   try {
     const commentService = new CommentService(MongoDB.client);
@@ -60,6 +63,7 @@ exports.findByBook = async (req, res, next) => {
   }
 };
 
+// Hàm findByReader.
 exports.findByReader = async (req, res, next) => {
   try {
     const commentService = new CommentService(MongoDB.client);
@@ -76,6 +80,7 @@ exports.findByReader = async (req, res, next) => {
   }
 };
 
+// Hàm findOne.
 exports.findOne = async (req, res, next) => {
   try {
     const commentService = new CommentService(MongoDB.client);
@@ -92,6 +97,7 @@ exports.findOne = async (req, res, next) => {
   }
 };
 
+// Hàm update.
 exports.update = async (req, res, next) => {
   try {
     const { SoSao } = req.body;
@@ -117,6 +123,7 @@ exports.update = async (req, res, next) => {
   }
 };
 
+// Hàm delete.
 exports.delete = async (req, res, next) => {
   try {
     const commentService = new CommentService(MongoDB.client);

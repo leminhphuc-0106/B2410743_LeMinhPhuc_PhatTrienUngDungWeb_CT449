@@ -2,10 +2,12 @@ const { ObjectId } = require("mongodb");
 const { toDate, removeUndefined } = require("../utils/mongo.util");
 
 class ReaderService {
+  // Hàm khởi tạo.
   constructor(client) {
     this.Reader = client.db().collection("DocGia");
   }
 
+// Hàm extractReaderData.
   extractReaderData(payload) {
     return removeUndefined({
       HoLot: payload.HoLot?.trim(),
@@ -16,9 +18,11 @@ class ReaderService {
       DienThoai: payload.DienThoai,
       Email: payload.Email?.trim().toLowerCase(),
       MatKhau: payload.MatKhau,
+      HinhAnh: payload.HinhAnh ?? null,
     });
   }
 
+// Hàm create.
   async create(payload) {
     const reader = this.extractReaderData(payload);
 
@@ -29,16 +33,19 @@ class ReaderService {
     return { _id: result.insertedId, ...reader };
   }
 
+// Hàm find.
   async find(filter = {}) {
     return await this.Reader.find(filter).toArray();
   }
 
+// Hàm findById.
   async findById(id) {
     if (!ObjectId.isValid(id)) return null;
 
     return await this.Reader.findOne({ MaDocGia: new ObjectId(id) });
   }
 
+// Hàm findByEmail.
   async findByEmail(Email) {
     if (!Email) return null;
 
@@ -47,6 +54,7 @@ class ReaderService {
     });
   }
 
+// Hàm findByName.
   async findByName(name) {
     return await this.Reader.find({
       $or: [
@@ -56,6 +64,7 @@ class ReaderService {
     }).toArray();
   }
 
+// Hàm update.
   async update(id, payload) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -74,6 +83,7 @@ class ReaderService {
     );
   }
 
+// Hàm delete.
   async delete(id) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -82,14 +92,11 @@ class ReaderService {
     });
   }
 
+// Hàm findAll.
   async findAll() {
     return await this.Reader.find({}).toArray();
   }
 
-  async deleteAll() {
-    const result = await this.Reader.deleteMany({});
-    return result.deletedCount;
-  }
 }
 
 module.exports = ReaderService;

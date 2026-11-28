@@ -2,6 +2,7 @@ const ApiError = require("../api_error");
 const BorrowService = require("../services/borrow.service");
 const MongoDB = require("../utils/mongodb.util");
 
+// Hàm create.
 exports.create = async (req, res, next) => {
   try {
     const borrowService = new BorrowService(MongoDB.client);
@@ -17,6 +18,7 @@ exports.create = async (req, res, next) => {
   }
 };
 
+// Hàm findAll.
 exports.findAll = async (req, res, next) => {
   try {
     const borrowService = new BorrowService(MongoDB.client);
@@ -29,6 +31,7 @@ exports.findAll = async (req, res, next) => {
   }
 };
 
+// Hàm findOne.
 exports.findOne = async (req, res, next) => {
   try {
     const borrowService = new BorrowService(MongoDB.client);
@@ -45,6 +48,7 @@ exports.findOne = async (req, res, next) => {
   }
 };
 
+// Hàm findByReader.
 exports.findByReader = async (req, res, next) => {
   try {
     const borrowService = new BorrowService(MongoDB.client);
@@ -61,6 +65,7 @@ exports.findByReader = async (req, res, next) => {
   }
 };
 
+// Hàm update.
 exports.update = async (req, res, next) => {
   try {
     const borrowService = new BorrowService(MongoDB.client);
@@ -80,6 +85,7 @@ exports.update = async (req, res, next) => {
   }
 };
 
+// Hàm returnBook.
 exports.returnBook = async (req, res, next) => {
   try {
     const borrowService = new BorrowService(MongoDB.client);
@@ -102,6 +108,7 @@ exports.returnBook = async (req, res, next) => {
   }
 };
 
+// Hàm delete.
 exports.delete = async (req, res, next) => {
   try {
     const borrowService = new BorrowService(MongoDB.client);
