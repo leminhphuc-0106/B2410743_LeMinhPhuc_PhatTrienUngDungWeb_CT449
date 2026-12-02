@@ -1,7 +1,13 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import BookCover from '../components/BookCover.vue'
-import { bookApi, categoryApi } from '../../services/api.service'
+import BookCard from '../components/BookCard.vue'
+import SiteHeader from '../components/SiteHeader.vue'
+import SiteFooter from '../components/SiteFooter.vue'
+import { useAuth } from '../composables/useAuth.js'
+import { bookApi, categoryApi } from '../services/api.service.js'
+
+const { isAuthenticated } = useAuth()
 
 const books = ref([])
 const categories = ref([])
@@ -136,34 +142,12 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="site">
-    <header class="header">
-      <div class="shell header__inner">
-        <RouterLink class="brand" to="/">
-          <span class="brand__mark">T</span>
-          <span class="brand__text">
-            Thư Viện Số
-            <span>Library System</span>
-          </span>
-        </RouterLink>
-
-        <nav class="nav" aria-label="Điều hướng chính">
-          <a class="nav__link is-active" href="#top">Trang chủ</a>
-          <a class="nav__link" href="#featured">Sách</a>
-          <a class="nav__link" href="#categories">Danh mục</a>
-          <a class="nav__link" href="#benefits">Tiện ích</a>
-        </nav>
-
-        <div class="header__actions">
-          <RouterLink class="header__login" to="/login">Đăng nhập</RouterLink>
-          <RouterLink class="btn btn--primary" to="/register">Đăng ký</RouterLink>
-        </div>
-      </div>
-    </header>
+    <SiteHeader />
 
     <main id="top" class="main">
       <div class="shell">
-        <section class="hero" aria-label="Sách nổi bật">
-          <div class="hero__visual">
+        <section class="hero row g-0" aria-label="Sách nổi bật">
+          <div class="col-12 col-lg-5 hero__visual">
             <span class="hero__tag">Sách nổi bật</span>
             <div v-if="heroBook" class="hero__cover">
               <BookCover :book="heroBook" />
@@ -173,7 +157,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <div class="hero__panel">
+          <div class="col-12 col-lg-7 hero__panel">
             <span class="hero__eyebrow">Thư viện số · Bộ sưu tập</span>
 
             <template v-if="heroBook">
@@ -209,7 +193,14 @@ onBeforeUnmount(() => {
 
             <div class="hero__actions">
               <a class="btn btn--light" href="#featured">Khám phá sách</a>
-              <RouterLink class="btn btn--outline-light" to="/login">
+              <RouterLink
+                v-if="isAuthenticated"
+                class="btn btn--outline-light"
+                to="/profile"
+              >
+                Hồ sơ của tôi
+              </RouterLink>
+              <RouterLink v-else class="btn btn--outline-light" to="/login">
                 Đăng nhập để mượn
               </RouterLink>
             </div>
@@ -335,30 +326,12 @@ onBeforeUnmount(() => {
           </div>
 
           <div v-else ref="carousel" class="book-row">
-            <article
+            <BookCard
               v-for="book in filteredBooks"
               :key="book.MaSach"
-              class="book-card"
-              role="button"
-              tabindex="0"
-              @click="openBook(book)"
-              @keydown.enter="openBook(book)"
-            >
-              <div class="book-card__cover">
-                <BookCover :book="book" />
-              </div>
-              <div class="book-card__body">
-                <span class="book-card__cat">{{ book.TenTheLoai || 'Sách' }}</span>
-                <h3 class="book-card__title">{{ book.TenSach }}</h3>
-                <p class="book-card__author">{{ book.TenTG || 'Đang cập nhật' }}</p>
-                <div class="book-card__foot">
-                  <span>{{ formatPrice(book.DonGia) }}</span>
-                  <span class="book-card__stock">
-                    Còn {{ Number(book.SoQuyenConLai) || 0 }}
-                  </span>
-                </div>
-              </div>
-            </article>
+              :book="book"
+              @open="openBook"
+            />
           </div>
         </section>
 
@@ -368,7 +341,7 @@ onBeforeUnmount(() => {
             <h2 class="section__title">Những tiện ích khi sử dụng thư viện trực tuyến</h2>
           </div>
 
-          <div class="benefits">
+          <div class="benefits row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
             <article class="benefit">
               <span class="benefit__icon">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -426,48 +399,50 @@ onBeforeUnmount(() => {
               nối với cộng đồng yêu sách.
             </p>
             <div class="cta__actions">
-              <RouterLink class="btn btn--light" to="/register">Đăng ký ngay</RouterLink>
-              <RouterLink class="btn btn--outline-light" to="/login">Đăng nhập</RouterLink>
+              <template v-if="isAuthenticated">
+                <RouterLink class="btn btn--light" to="/profile">
+                  Hồ sơ của tôi
+                </RouterLink>
+                <RouterLink class="btn btn--outline-light" to="/books">
+                  Khám phá kho sách
+                </RouterLink>
+              </template>
+              <template v-else>
+                <RouterLink class="btn btn--light" to="/register">
+                  Đăng ký ngay
+                </RouterLink>
+                <RouterLink class="btn btn--outline-light" to="/login">
+                  Đăng nhập
+                </RouterLink>
+              </template>
             </div>
           </div>
         </section>
       </div>
     </main>
 
-    <footer class="footer">
-      <div class="shell footer__inner">
-        <RouterLink class="brand brand--footer" to="/">
-          <span class="brand__mark">T</span>
-          <span class="brand__text">
-            Thư Viện Số
-            <span>Library System</span>
-          </span>
-        </RouterLink>
-        <p>Hệ thống quản lý và mượn sách trực tuyến.</p>
-        <span class="footer__copy">© 2026 Thư Viện Số</span>
-      </div>
-    </footer>
+    <SiteFooter />
 
     <Teleport to="body">
       <Transition name="modal">
-        <div v-if="selectedBook" class="modal" @click.self="closeBook">
-          <div class="modal__panel" role="dialog" aria-modal="true" :aria-label="selectedBook.TenSach">
-            <button class="modal__close" type="button" aria-label="Đóng" @click="closeBook">
+        <div v-if="selectedBook" class="book-modal" @click.self="closeBook">
+          <div class="book-modal__panel" role="dialog" aria-modal="true" :aria-label="selectedBook.TenSach">
+            <button class="book-modal__close" type="button" aria-label="Đóng" @click="closeBook">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
 
-            <div class="modal__cover">
+            <div class="book-modal__cover">
               <BookCover :book="selectedBook" />
             </div>
 
-            <div class="modal__body">
+            <div class="book-modal__body">
               <span class="kicker">{{ selectedBook.TenTheLoai || 'Sách' }}</span>
               <h2>{{ selectedBook.TenSach }}</h2>
-              <p class="modal__author">{{ selectedBook.TenTG || 'Đang cập nhật' }}</p>
+              <p class="book-modal__author">{{ selectedBook.TenTG || 'Đang cập nhật' }}</p>
 
-              <dl class="modal__meta">
+              <dl class="book-modal__meta">
                 <div>
                   <dt>Nhà xuất bản</dt>
                   <dd>{{ selectedBook.TenNXB || '—' }}</dd>
@@ -486,8 +461,17 @@ onBeforeUnmount(() => {
                 </div>
               </dl>
 
-              <div class="modal__actions">
-                <RouterLink class="btn btn--primary" to="/login">Đăng nhập để mượn</RouterLink>
+              <div class="book-modal__actions">
+                <RouterLink
+                  v-if="isAuthenticated"
+                  class="btn btn--primary"
+                  :to="`/books/${selectedBook.MaSach}`"
+                >
+                  Xem chi tiết sách
+                </RouterLink>
+                <RouterLink v-else class="btn btn--primary" to="/login">
+                  Đăng nhập để mượn
+                </RouterLink>
                 <button class="btn btn--ghost" type="button" @click="closeBook">
                   Đóng
                 </button>
@@ -499,1053 +483,3 @@ onBeforeUnmount(() => {
     </Teleport>
   </div>
 </template>
-
-<style scoped>
-.site {
-  min-height: 100vh;
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.shell {
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 28px;
-}
-
-/* Header */
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
-}
-
-.header__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  height: 74px;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  flex: none;
-}
-
-.brand__mark {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: var(--ink);
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 1;
-}
-
-.brand__text {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
-}
-
-.brand__text span {
-  display: block;
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.nav__link {
-  padding: 8px 14px;
-  border-radius: 9px;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--ink-soft);
-  transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.nav__link:hover {
-  background: var(--paper-soft);
-  color: var(--ink);
-}
-
-.nav__link.is-active {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.header__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header__login {
-  padding: 8px 12px;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--ink-soft);
-  border-radius: 9px;
-  transition: color 0.18s ease, background-color 0.18s ease;
-}
-
-.header__login:hover {
-  color: var(--ink);
-  background: var(--paper-soft);
-}
-
-.header__actions .btn {
-  width: auto;
-  height: 42px;
-  padding: 0 20px;
-  font-size: 13.5px;
-  border-radius: 11px;
-}
-
-/* Main */
-.main {
-  padding: 28px 0 0;
-}
-
-/* Hero */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  min-height: 460px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--paper);
-  box-shadow: var(--shadow-card);
-}
-
-.hero__visual {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 44px;
-  background-color: var(--paper-soft);
-  background-image: linear-gradient(
-      to right,
-      rgba(18, 20, 23, 0.05) 1px,
-      transparent 1px
-    ),
-    linear-gradient(to bottom, rgba(18, 20, 23, 0.05) 1px, transparent 1px);
-  background-size: 56px 56px;
-  border-right: 1px solid var(--line);
-}
-
-.hero__tag {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  z-index: 2;
-  padding: 5px 11px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.8);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.hero__cover {
-  width: min(270px, 78%);
-  aspect-ratio: 3 / 4.1;
-  border-radius: 8px;
-  box-shadow: 0 24px 60px -24px rgba(18, 20, 23, 0.6),
-    0 6px 18px -8px rgba(18, 20, 23, 0.35);
-  transform: rotate(-1.2deg);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hero__cover:hover {
-  transform: rotate(0deg) translateY(-4px);
-}
-
-.hero__cover--empty {
-  display: grid;
-  place-items: center;
-  background: var(--ink);
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: 64px;
-}
-
-.hero__panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(30px, 4vw, 52px);
-  background: #111315;
-  color: #f4f2ec;
-}
-
-.hero__eyebrow {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(244, 242, 236, 0.55);
-}
-
-.hero__title {
-  margin-top: 16px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2.1rem, 3.4vw, 3.1rem);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-  color: #fff;
-  text-wrap: balance;
-}
-
-.hero__author {
-  margin-top: 12px;
-  font-size: 14px;
-  font-weight: 500;
-  color: rgba(244, 242, 236, 0.72);
-}
-
-.hero__desc {
-  margin-top: 16px;
-  max-width: 46ch;
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: rgba(244, 242, 236, 0.6);
-}
-
-.hero__meta {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.hero__meta-item {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.hero__meta-item span {
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(244, 242, 236, 0.45);
-}
-
-.hero__meta-item strong {
-  font-size: 13px;
-  font-weight: 600;
-  color: #fff;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 28px;
-}
-
-.hero__actions .btn {
-  width: auto;
-  height: 48px;
-  padding: 0 22px;
-  font-size: 13.5px;
-  border-radius: 11px;
-}
-
-.hero__stats {
-  display: flex;
-  gap: 28px;
-  margin-top: 26px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.hero__stats div {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-}
-
-.hero__stats strong {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 400;
-  color: #fff;
-}
-
-.hero__stats span {
-  font-size: 11.5px;
-  color: rgba(244, 242, 236, 0.55);
-}
-
-/* Buttons on dark */
-.btn--light {
-  background: #f4f2ec;
-  color: #111315;
-  border-color: transparent;
-}
-
-.btn--light:hover:not(:disabled) {
-  background: #fff;
-  transform: translateY(-1px);
-}
-
-.btn--outline-light {
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #f4f2ec;
-}
-
-.btn--outline-light:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.45);
-}
-
-/* Sections */
-:global(html) {
-  scroll-behavior: smooth;
-}
-
-.section {
-  padding: 64px 0 0;
-  scroll-margin-top: 92px;
-}
-
-.section__head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 22px;
-}
-
-.section__head--center {
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  max-width: 640px;
-  margin: 0 auto 32px;
-}
-
-.kicker {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
-}
-
-.kicker--light {
-  color: rgba(244, 242, 236, 0.5);
-}
-
-.section__title {
-  margin-top: 8px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.9rem, 2.8vw, 2.6rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.section__note {
-  font-size: 12.5px;
-  color: var(--ink-mute);
-  padding-bottom: 6px;
-}
-
-/* Chips */
-.chips {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.chips::-webkit-scrollbar {
-  display: none;
-}
-
-.chip {
-  flex: none;
-  height: 38px;
-  padding: 0 17px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--paper);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--ink-soft);
-  transition: background-color 0.18s ease, color 0.18s ease,
-    border-color 0.18s ease;
-}
-
-.chip:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-.chip.is-active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
-}
-
-.chip--skeleton {
-  width: 90px;
-  background: var(--paper-soft);
-  border-color: var(--line);
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-/* Tools */
-.section__head--tools {
-  align-items: flex-end;
-}
-
-.tools {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.search {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  height: 42px;
-  padding: 0 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: 11px;
-  background: var(--paper);
-  color: var(--ink-mute);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.search:focus-within {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(18, 20, 23, 0.07);
-}
-
-.search input {
-  width: 190px;
-  border: 0;
-  outline: none;
-  background: transparent;
-  font-size: 13.5px;
-  color: var(--ink);
-}
-
-.search input::placeholder {
-  color: #adafb4;
-}
-
-.carousel-nav {
-  display: flex;
-  gap: 6px;
-}
-
-.carousel-nav button {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--line-strong);
-  border-radius: 11px;
-  background: var(--paper);
-  color: var(--ink);
-  transition: background-color 0.18s ease, border-color 0.18s ease;
-}
-
-.carousel-nav button:hover {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
-}
-
-/* Book row */
-.book-row {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 210px;
-  gap: 20px;
-  overflow-x: auto;
-  padding: 4px 2px 14px;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
-}
-
-.book-row::-webkit-scrollbar {
-  height: 6px;
-}
-
-.book-row::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 999px;
-}
-
-.book-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  scroll-snap-align: start;
-  cursor: pointer;
-  outline: none;
-}
-
-.book-card__cover {
-  aspect-ratio: 3 / 4.15;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--paper-soft);
-  box-shadow: 0 1px 2px rgba(18, 20, 23, 0.04);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s ease;
-}
-
-.book-card:hover .book-card__cover,
-.book-card:focus-visible .book-card__cover {
-  transform: translateY(-5px);
-  box-shadow: 0 22px 44px -24px rgba(18, 20, 23, 0.5);
-}
-
-.book-card__body {
-  padding: 14px 1px 0;
-}
-
-.book-card__cat {
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
-}
-
-.book-card__title {
-  margin-top: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.book-card__author {
-  margin-top: 3px;
-  font-size: 12px;
-  color: var(--ink-mute);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.book-card__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-.book-card__stock {
-  color: var(--ink-mute);
-  font-weight: 500;
-}
-
-/* Skeleton */
-.book-card--skeleton {
-  cursor: default;
-}
-
-.book-card--skeleton .book-card__cover {
-  border: 0;
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-.skeleton-line {
-  height: 11px;
-  margin-top: 10px;
-  border-radius: 999px;
-  background: var(--paper-mute);
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-.skeleton-line--short {
-  width: 62%;
-}
-
-/* State */
-.state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 48px 24px;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--paper-soft);
-}
-
-.state__icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  margin-bottom: 14px;
-  border-radius: 50%;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  color: var(--ink-soft);
-}
-
-.state h3 {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.state p {
-  margin-top: 6px;
-  font-size: 13px;
-  color: var(--ink-mute);
-}
-
-.state__btn {
-  width: auto;
-  height: 42px;
-  margin-top: 18px;
-  padding: 0 20px;
-  font-size: 13px;
-}
-
-/* Benefits */
-.benefits {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.benefit {
-  padding: 26px 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--paper);
-  transition: border-color 0.22s ease, transform 0.22s ease,
-    box-shadow 0.22s ease;
-}
-
-.benefit:hover {
-  transform: translateY(-3px);
-  border-color: var(--line-strong);
-  box-shadow: 0 20px 40px -30px rgba(18, 20, 23, 0.45);
-}
-
-.benefit__icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--paper-soft);
-  border: 1px solid var(--line);
-  color: var(--ink);
-}
-
-.benefit h3 {
-  margin-top: 16px;
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.benefit p {
-  margin-top: 7px;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--ink-mute);
-}
-
-/* CTA */
-.cta {
-  margin: 64px 0;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: #111315;
-  background-image: radial-gradient(
-      circle at 82% 18%,
-      rgba(255, 255, 255, 0.1),
-      transparent 42%
-    ),
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: auto, 64px 64px, 64px 64px;
-  color: #f4f2ec;
-}
-
-.cta__inner {
-  max-width: 640px;
-  padding: clamp(36px, 5vw, 64px);
-}
-
-.cta h2 {
-  margin-top: 14px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2rem, 3.2vw, 3rem);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-  color: #fff;
-}
-
-.cta p {
-  margin-top: 16px;
-  max-width: 46ch;
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: rgba(244, 242, 236, 0.62);
-}
-
-.cta__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 26px;
-}
-
-.cta__actions .btn {
-  width: auto;
-  height: 48px;
-  padding: 0 24px;
-  font-size: 13.5px;
-  border-radius: 11px;
-}
-
-/* Footer */
-.footer {
-  border-top: 1px solid var(--line);
-  background: var(--paper);
-}
-
-.footer__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding-top: 26px;
-  padding-bottom: 26px;
-  flex-wrap: wrap;
-}
-
-.footer__inner p {
-  font-size: 12.5px;
-  color: var(--ink-mute);
-}
-
-.footer__copy {
-  font-size: 12px;
-  color: var(--ink-mute);
-}
-
-/* Modal */
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(12, 13, 15, 0.55);
-  backdrop-filter: blur(4px);
-}
-
-.modal__panel {
-  position: relative;
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 32px;
-  width: 100%;
-  max-width: 760px;
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 32px;
-  border-radius: var(--radius-lg);
-  background: var(--paper);
-  box-shadow: 0 40px 100px -40px rgba(0, 0, 0, 0.7);
-}
-
-.modal__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--paper);
-  color: var(--ink-soft);
-  transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.modal__close:hover {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
-}
-
-.modal__cover {
-  aspect-ratio: 3 / 4.15;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 24px 50px -24px rgba(18, 20, 23, 0.55);
-}
-
-.modal__body {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-right: 18px;
-}
-
-.modal__body h2 {
-  margin-top: 10px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.8rem, 2.6vw, 2.4rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.modal__author {
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--ink-mute);
-}
-
-.modal__meta {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px 20px;
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
-.modal__meta dt {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
-}
-
-.modal__meta dd {
-  margin: 3px 0 0;
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.modal__actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 26px;
-}
-
-.modal__actions .btn {
-  width: auto;
-  height: 46px;
-  padding: 0 20px;
-  font-size: 13px;
-  border-radius: 11px;
-}
-
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.25s ease;
-}
-
-.modal-enter-active .modal__panel,
-.modal-leave-active .modal__panel {
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-from .modal__panel,
-.modal-leave-to .modal__panel {
-  transform: translateY(14px) scale(0.98);
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
-  }
-}
-
-/* Responsive */
-@media (max-width: 1024px) {
-  .nav {
-    display: none;
-  }
-
-  .benefits {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 860px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
-
-  .hero__visual {
-    min-height: 320px;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .hero__cover {
-    width: min(200px, 60%);
-    transform: rotate(-1deg);
-  }
-
-  .section__head--tools {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .tools {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .search input {
-    width: 100%;
-  }
-
-  .search {
-    flex: 1;
-  }
-
-  .modal__panel {
-    grid-template-columns: 1fr;
-    gap: 22px;
-    padding: 26px;
-  }
-
-  .modal__cover {
-    width: min(200px, 55%);
-    margin: 0 auto;
-  }
-
-  .modal__body {
-    padding-right: 0;
-  }
-}
-
-@media (max-width: 620px) {
-  .shell {
-    padding: 0 18px;
-  }
-
-  .header__inner {
-    height: 66px;
-  }
-
-  .brand__text {
-    font-size: 14px;
-  }
-
-  .header__login {
-    display: none;
-  }
-
-  .hero__panel {
-    padding: 28px 22px;
-  }
-
-  .hero__meta {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .hero__stats {
-    gap: 18px;
-    flex-wrap: wrap;
-  }
-
-  .book-row {
-    grid-auto-columns: minmax(170px, 1fr);
-  }
-
-  .benefits {
-    grid-template-columns: 1fr;
-  }
-
-  .section {
-    padding-top: 48px;
-  }
-
-  .cta {
-    margin: 48px 0;
-  }
-
-  .modal {
-    padding: 14px;
-  }
-
-  .modal__panel {
-    padding: 22px;
-  }
-}
-</style>

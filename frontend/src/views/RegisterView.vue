@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import AuthShell from '../components/AuthShell.vue'
-import { authApi } from '../../services/api.service'
+import { authApi } from '../services/api.service.js'
 
 const features = [
   'Tạo tài khoản độc giả trong vài phút',
@@ -118,6 +118,7 @@ async function handleSubmit() {
 }
 </script>
 
+
 <template>
   <AuthShell
     eyebrow="Tạo tài khoản"
@@ -163,7 +164,7 @@ async function handleSubmit() {
       </header>
 
       <form class="auth-form" novalidate @submit.prevent="handleSubmit">
-        <div v-if="serverError" class="alert alert--error" role="alert">
+        <div v-if="serverError" class="form-alert form-alert--error" role="alert">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 8v5" />
@@ -172,13 +173,13 @@ async function handleSubmit() {
           <span>{{ serverError }}</span>
         </div>
 
-        <div class="field-grid">
-          <div class="field">
+        <div class="row g-3">
+          <div class="field col-12 col-md-6">
             <label class="field__label" for="reg-holot">Họ lót *</label>
             <input
               id="reg-holot"
               v-model="form.HoLot"
-              class="field__input"
+              class="field__input form-control"
               :class="{ 'is-invalid': errors.HoLot }"
               type="text"
               name="HoLot"
@@ -189,12 +190,12 @@ async function handleSubmit() {
             <span v-if="errors.HoLot" class="field__error">{{ errors.HoLot }}</span>
           </div>
 
-          <div class="field">
+          <div class="field col-12 col-md-6">
             <label class="field__label" for="reg-ten">Tên *</label>
             <input
               id="reg-ten"
               v-model="form.Ten"
-              class="field__input"
+              class="field__input form-control"
               :class="{ 'is-invalid': errors.Ten }"
               type="text"
               name="Ten"
@@ -211,7 +212,7 @@ async function handleSubmit() {
           <input
             id="reg-email"
             v-model="form.Email"
-            class="field__input"
+            class="field__input form-control"
             :class="{ 'is-invalid': errors.Email }"
             type="email"
             name="Email"
@@ -222,13 +223,13 @@ async function handleSubmit() {
           <span v-if="errors.Email" class="field__error">{{ errors.Email }}</span>
         </div>
 
-        <div class="field-grid">
-          <div class="field">
+        <div class="row g-3">
+          <div class="field col-12 col-md-6">
             <label class="field__label" for="reg-ngaysinh">Ngày sinh</label>
             <input
               id="reg-ngaysinh"
               v-model="form.NgaySinh"
-              class="field__input"
+              class="field__input form-control"
               :class="{ 'is-invalid': errors.NgaySinh }"
               type="date"
               name="NgaySinh"
@@ -238,9 +239,9 @@ async function handleSubmit() {
             <span v-if="errors.NgaySinh" class="field__error">{{ errors.NgaySinh }}</span>
           </div>
 
-          <div class="field">
+          <div class="field col-12 col-md-6">
             <label class="field__label" for="reg-phai">Giới tính</label>
-            <select id="reg-phai" v-model="form.Phai" class="field__input" name="Phai">
+            <select id="reg-phai" v-model="form.Phai" class="field__input form-select" name="Phai">
               <option value="">Chọn</option>
               <option value="Nam">Nam</option>
               <option value="Nữ">Nữ</option>
@@ -249,13 +250,13 @@ async function handleSubmit() {
           </div>
         </div>
 
-        <div class="field-grid">
-          <div class="field">
+        <div class="row g-3">
+          <div class="field col-12 col-md-6">
             <label class="field__label" for="reg-dienthoai">Điện thoại</label>
             <input
               id="reg-dienthoai"
               v-model="form.DienThoai"
-              class="field__input"
+              class="field__input form-control"
               :class="{ 'is-invalid': errors.DienThoai }"
               type="tel"
               name="DienThoai"
@@ -266,12 +267,12 @@ async function handleSubmit() {
             <span v-if="errors.DienThoai" class="field__error">{{ errors.DienThoai }}</span>
           </div>
 
-          <div class="field">
+          <div class="field col-12 col-md-6">
             <label class="field__label" for="reg-diachi">Địa chỉ</label>
             <input
               id="reg-diachi"
               v-model="form.DiaChi"
-              class="field__input"
+              class="field__input form-control"
               type="text"
               name="DiaChi"
               placeholder="Cần Thơ"
@@ -286,7 +287,7 @@ async function handleSubmit() {
             <input
               id="reg-password"
               v-model="form.MatKhau"
-              class="field__input field__input--password"
+              class="field__input field__input--password form-control"
               :class="{ 'is-invalid': errors.MatKhau }"
               :type="showPassword ? 'text' : 'password'"
               name="MatKhau"
@@ -332,7 +333,7 @@ async function handleSubmit() {
           <input
             id="reg-confirm"
             v-model="form.XacNhanMatKhau"
-            class="field__input"
+            class="field__input form-control"
             :class="{ 'is-invalid': errors.XacNhanMatKhau }"
             type="password"
             name="XacNhanMatKhau"

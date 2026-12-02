@@ -24,6 +24,9 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem("library_session");
+      localStorage.removeItem("library_user");
+      window.dispatchEvent(new Event("library:auth-change"));
     }
 
     const message =
@@ -64,6 +67,69 @@ export const bookApi = {
 export const categoryApi = {
   findAll() {
     return api.get("/api/categories");
+  },
+};
+
+export const publisherApi = {
+  findAll() {
+    return api.get("/api/publishers");
+  },
+};
+
+export const authorApi = {
+  findAll() {
+    return api.get("/api/authors");
+  },
+};
+
+export const dashboardApi = {
+  overview() {
+    return api.get("/api/dashboard/overview");
+  },
+};
+
+export const readerApi = {
+  profile() {
+    return api.get("/api/readers/profile");
+  },
+  findAll() {
+    return api.get("/api/readers");
+  },
+  update(id, payload) {
+    return api.put(`/api/readers/${id}`, payload);
+  },
+};
+
+export const staffApi = {
+  profile() {
+    return api.get("/api/employees/profile");
+  },
+  findAll() {
+    return api.get("/api/employees");
+  },
+  update(id, payload) {
+    return api.put(`/api/employees/${id}`, payload);
+  },
+};
+
+export const borrowApi = {
+  findAll() {
+    return api.get("/api/borrowings");
+  },
+  findByReader(id) {
+    return api.get(`/api/borrowings/reader/${id}`);
+  },
+};
+
+export const reviewApi = {
+  findAll() {
+    return api.get("/api/reviews");
+  },
+  findByBook(id) {
+    return api.get(`/api/reviews/book/${id}`);
+  },
+  findByReader(id) {
+    return api.get(`/api/reviews/reader/${id}`);
   },
 };
 

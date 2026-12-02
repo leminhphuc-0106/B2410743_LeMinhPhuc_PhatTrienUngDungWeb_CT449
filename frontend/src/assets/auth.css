@@ -1,25 +1,43 @@
 :root {
+  /* Báº£ng mÃ u tráº¯ng â€“ Ä‘en, chá»‰ dÃ¹ng sáº¯c xÃ¡m trung tÃ­nh. */
   --paper: #ffffff;
-  --paper-soft: #f7f6f2;
-  --paper-mute: #efece6;
-  --ink: #121417;
-  --ink-soft: #4c4f55;
-  --ink-mute: #82868d;
-  --line: #e6e3dc;
-  --line-strong: #d5d1c8;
-  --accent: #121417;
+  --paper-soft: #f6f6f6;
+  --paper-mute: #ededed;
+  --ink: #0b0b0c;
+  --ink-soft: #45454b;
+  --ink-mute: #76767d;
+  --line: #e6e6e6;
+  --line-strong: #d3d3d5;
+  --accent: #0b0b0c;
   --on-accent: #ffffff;
-  --ok: #1f7a4d;
-  --ok-soft: #eaf5ee;
+  --ok: #157a4c;
+  --ok-soft: #edf6f1;
   --danger: #b3261e;
   --danger-soft: #fbeceb;
   --radius-lg: 24px;
   --radius-md: 16px;
   --radius-sm: 12px;
-  --shadow-card: 0 1px 2px rgba(18, 20, 23, 0.04),
-    0 28px 70px -40px rgba(18, 20, 23, 0.35);
-  --font-sans: Arial, Tahoma, sans-serif;
+  --shadow-card: 0 1px 2px rgba(11, 11, 12, 0.04),
+    0 28px 70px -40px rgba(11, 11, 12, 0.35);
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
   --font-display: "Times New Roman", Georgia, serif;
+
+  /* Äá»“ng bá»™ biáº¿n Bootstrap vá»›i há»‡ mÃ u Ä‘en â€“ tráº¯ng cá»§a á»©ng dá»¥ng. */
+  --bs-body-font-family: var(--font-sans);
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--paper);
+  --bs-border-color: var(--line);
+  --bs-border-color-translucent: rgba(11, 11, 12, 0.12);
+  --bs-link-color: var(--ink);
+  --bs-link-color-rgb: 11, 11, 12;
+  --bs-link-hover-color: #000000;
+  --bs-primary: var(--ink);
+  --bs-primary-rgb: 11, 11, 12;
+  --bs-emphasis-color: var(--ink);
+  --bs-secondary-color: var(--ink-mute);
+  --bs-tertiary-bg: var(--paper-soft);
+  --bs-border-radius: 12px;
 }
 
 *,
@@ -90,10 +108,10 @@ button {
   background-color: var(--paper-soft);
   background-image: linear-gradient(
       to right,
-      rgba(18, 20, 23, 0.045) 1px,
+      rgba(11, 11, 12, 0.045) 1px,
       transparent 1px
     ),
-    linear-gradient(to bottom, rgba(18, 20, 23, 0.045) 1px, transparent 1px);
+    linear-gradient(to bottom, rgba(11, 11, 12, 0.045) 1px, transparent 1px);
   background-size: 64px 64px;
   border-right: 1px solid var(--line);
 }
@@ -105,7 +123,7 @@ button {
   height: 58%;
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(18, 20, 23, 0.07),
+    rgba(11, 11, 12, 0.07),
     transparent 68%
   );
   pointer-events: none;
@@ -247,6 +265,7 @@ button {
 
 /* Form panel */
 .auth__panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -254,6 +273,13 @@ button {
   min-height: 100vh;
   padding: clamp(24px, 4vw, 56px) clamp(22px, 4vw, 48px);
   background: var(--paper);
+}
+
+.auth__mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 11px;
+  width: fit-content;
 }
 
 .auth__form-wrap {
@@ -332,17 +358,30 @@ button {
 }
 
 .field__input::placeholder {
-  color: #b0b3b9;
+  color: #a1a1a8;
 }
 
 .field__input:hover {
-  border-color: #c3bfb5;
+  border-color: #c4c4c8;
 }
 
 .field__input:focus {
   outline: none;
   border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(18, 20, 23, 0.08);
+  box-shadow: 0 0 0 3px rgba(11, 11, 12, 0.08);
+}
+
+/* Ghi Ä‘Ã¨ cÃ¡c thuá»™c tÃ­nh máº·c Ä‘á»‹nh cá»§a Bootstrap form-control/form-select. */
+.field__input.form-control,
+select.field__input.form-select {
+  background-image: none;
+}
+
+select.field__input.form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%2376767d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 12px;
 }
 
 .field__input--password {
@@ -376,17 +415,8 @@ button {
 
 .field__input.is-invalid {
   border-color: var(--danger);
+  background-image: none;
   box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.08);
-}
-
-.field-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-.field-grid--three {
-  grid-template-columns: 1fr 1fr 1fr;
 }
 
 select.field__input {
@@ -398,8 +428,8 @@ select.field__input {
   cursor: pointer;
 }
 
-/* Alert */
-.alert {
+/* Form alert (khÃ´ng dÃ¹ng class .alert cá»§a Bootstrap Ä‘á»ƒ trÃ¡nh xung Ä‘á»™t) */
+.form-alert {
   display: flex;
   align-items: flex-start;
   gap: 9px;
@@ -412,19 +442,13 @@ select.field__input {
   animation: fade 0.25s ease both;
 }
 
-.alert--error {
+.form-alert--error {
   background: var(--danger-soft);
   border-color: rgba(179, 38, 30, 0.18);
   color: #8c1d17;
 }
 
-.alert--success {
-  background: var(--ok-soft);
-  border-color: rgba(31, 122, 77, 0.2);
-  color: #155c39;
-}
-
-.alert svg {
+.form-alert svg {
   flex: none;
   margin-top: 1px;
 }
@@ -443,6 +467,7 @@ select.field__input {
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
+  text-decoration: none;
   transition: transform 0.18s ease, background-color 0.18s ease,
     box-shadow 0.18s ease, opacity 0.18s ease;
 }
@@ -450,13 +475,13 @@ select.field__input {
 .btn--primary {
   background: var(--ink);
   color: var(--on-accent);
-  box-shadow: 0 14px 30px -16px rgba(18, 20, 23, 0.7);
+  box-shadow: 0 14px 30px -16px rgba(11, 11, 12, 0.7);
 }
 
 .btn--primary:hover:not(:disabled) {
   background: #000000;
   transform: translateY(-1px);
-  box-shadow: 0 18px 36px -16px rgba(18, 20, 23, 0.75);
+  box-shadow: 0 18px 36px -16px rgba(11, 11, 12, 0.75);
 }
 
 .btn--primary:active:not(:disabled) {
@@ -488,7 +513,7 @@ select.field__input {
 }
 
 .btn--ghost .btn__spinner {
-  border-color: rgba(18, 20, 23, 0.2);
+  border-color: rgba(11, 11, 12, 0.2);
   border-top-color: var(--ink);
 }
 
@@ -687,20 +712,24 @@ select.field__input {
 
   .auth__panel {
     min-height: 100vh;
-    padding: 40px 22px;
+    justify-content: flex-start;
+    padding: 88px 22px 48px;
+  }
+
+  .auth__mobile-brand {
+    position: absolute;
+    top: 22px;
+    left: 22px;
+    display: inline-flex;
   }
 
   .auth__form-wrap {
+    width: 100%;
     max-width: 460px;
   }
 }
 
 @media (max-width: 520px) {
-  .field-grid,
-  .field-grid--three {
-    grid-template-columns: 1fr;
-  }
-
   .auth__title {
     font-size: 1.55rem;
   }

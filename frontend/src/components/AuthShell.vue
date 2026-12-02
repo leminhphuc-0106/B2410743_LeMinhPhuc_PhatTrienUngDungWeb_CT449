@@ -27,8 +27,11 @@ defineProps({
 })
 </script>
 
+<!-- Xây dựng giao diện thổng thể trang đăng nhập và đăng ký -->
 <template>
   <div class="auth">
+    <!-- Khung bên trái
+    Thông tin về thư viện -->
     <aside class="auth__aside">
       <RouterLink class="auth__brand" :to="brandTo">
         <span class="brand__mark" aria-hidden="true">T</span>
@@ -58,6 +61,14 @@ defineProps({
     </aside>
 
     <main class="auth__panel">
+      <RouterLink class="auth__mobile-brand" :to="brandTo">
+        <span class="brand__mark" aria-hidden="true">T</span>
+        <span class="brand__name">
+          Thư Viện Số
+          <span>Library System</span>
+        </span>
+      </RouterLink>
+
       <div class="auth__form-wrap">
         <slot />
       </div>
