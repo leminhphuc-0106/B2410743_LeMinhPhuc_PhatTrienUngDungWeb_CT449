@@ -86,13 +86,22 @@ exports.login = async (req, res, next) => {
     return res.send(result);
   } catch (error) {
     console.error("Reader login error:", error);
-    return next(new ApiError(500, "Lỗi khi đăng nhập"));
+    return next(new ApiError(error.statusCode || 500, error.message || "Lỗi khi đăng nhập"));
   }
 };
 
 // Hàm update.
 exports.update = async (req, res, next) => {
   try {
+    if (
+      req.user?.accountType === "docgia" &&
+      String(req.id) !== String(req.params.id)
+    ) {
+      return next(
+        new ApiError(403, "Bạn chỉ có thể cập nhật thông tin của chính mình")
+      );
+    }
+
     const readerService = new ReaderService(MongoDB.client);
 
     const currentReader = await readerService.findById(req.params.id);
@@ -149,6 +158,15 @@ exports.getProfile = async (req, res, next) => {
 // Hàm getById.
 exports.getById = async (req, res, next) => {
   try {
+    if (
+      req.user?.accountType === "docgia" &&
+      String(req.id) !== String(req.params.id)
+    ) {
+      return next(
+        new ApiError(403, "Bạn chỉ có thể xem thông tin của chính mình")
+      );
+    }
+
     const readerService = new ReaderService(MongoDB.client);
     const reader = await readerService.findById(req.params.id);
 
@@ -197,5 +215,74 @@ exports.deleteById = async (req, res, next) => {
   } catch (error) {
     console.error("Delete reader error:", error);
     return next(new ApiError(500, "Lỗi khi xóa độc giả"));
+  }
+};
+
+// Hàm setStatus (khóa / mở khóa tài khoản độc giả).
+exports.setStatus = async (req, res, next) => {
+  try {
+    const TrangThai = req.body.TrangThai;
+
+    if (!["HoatDong", "BiKhoa"].includes(TrangThai)) {
+      return next(
+        new ApiError(400, "Trạng thái tài khoản phải là HoatDong hoặc BiKhoa")
+      );
+    }
+
+    const readerService = new ReaderService(MongoDB.client);
+    const updated = await readerService.setStatus(req.params.id, TrangThai);
+
+    if (!updated) {
+      return next(new ApiError(404, "Không tìm thấy độc giả"));
+    }
+
+    const { MatKhau: _matKhau, ...safeReader } = updated;
+
+    return res.send({
+      message:
+        TrangThai === "BiKhoa"
+          ? "Đã khóa tài khoản độc giả"
+          : "Đã mở khóa tài khoản độc giả",
+      data: safeReader,
+    });
+  } catch (error) {
+    console.error("Set reader status error:", error);
+    return next(new ApiError(500, "Lỗi khi cập nhật trạng thái độc giả"));
+  }
+};
+
+// Hàm changePassword.
+exports.changePassword = async (req, res, next) => {
+  const { MatKhauCu, MatKhauMoi } = req.body;
+
+  if (!MatKhauCu || !MatKhauMoi) {
+    return next(new ApiError(400, "Vui lòng nhập mật khẩu cũ và mật khẩu mới"));
+  }
+
+  if (String(MatKhauMoi).length < 6) {
+    return next(new ApiError(400, "Mật khẩu mới phải có ít nhất 6 ký tự"));
+  }
+
+  try {
+    const readerService = new ReaderService(MongoDB.client);
+    const reader = await readerService.findById(req.id);
+
+    if (!reader) {
+      return next(new ApiError(404, "Không tìm thấy độc giả"));
+    }
+
+    const isMatch = await bcrypt.compare(MatKhauCu, reader.MatKhau || "");
+
+    if (!isMatch) {
+      return next(new ApiError(400, "Mật khẩu cũ không chính xác"));
+    }
+
+    const hashedPassword = await bcrypt.hash(MatKhauMoi, 10);
+    await readerService.changePassword(req.id, hashedPassword);
+
+    return res.send({ message: "Đổi mật khẩu thành công" });
+  } catch (error) {
+    console.error("Change reader password error:", error);
+    return next(new ApiError(500, "Lỗi khi đổi mật khẩu"));
   }
 };

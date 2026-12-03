@@ -1,5 +1,6 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from "vue";
+// Import cac thu vien, component va dich vu ma component su dung.
+import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { clearSession } from "../services/auth.service";
 
@@ -11,8 +12,8 @@ const props = defineProps({
 });
 
 const router = useRouter();
+// Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
 const open = ref(false);
-const root = ref(null);
 
 const roleLabels = {
   admin: "Quản trị viên",
@@ -20,6 +21,12 @@ const roleLabels = {
   reader: "Độc giả",
 };
 
+// Cổng quản trị dành riêng cho admin, nhân viên có cổng /staff riêng.
+const dashboardPath = computed(() =>
+  props.user.role === "admin" ? "/admin/dashboard" : "/staff/dashboard"
+);
+
+// Ham xu ly nghiep vu, tuong tac nguoi dung va luong du lieu cua component.
 function toggle() {
   open.value = !open.value;
 }
@@ -28,24 +35,17 @@ function close() {
   open.value = false;
 }
 
-function handleOutside(event) {
-  if (root.value && !root.value.contains(event.target)) {
-    close();
-  }
-}
-
 function logout() {
   clearSession();
   close();
   router.push("/");
 }
-
-onMounted(() => document.addEventListener("click", handleOutside));
-onBeforeUnmount(() => document.removeEventListener("click", handleOutside));
 </script>
 
 <template>
-  <div ref="root" class="user-menu">
+  <!-- Khoi bo cuc: .user-menu -->
+  <div class="user-menu">
+    <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
     <button
       type="button"
       class="user-menu__trigger"
@@ -72,8 +72,11 @@ onBeforeUnmount(() => document.removeEventListener("click", handleOutside));
       </svg>
     </button>
 
+    <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
     <Transition name="menu">
+      <!-- Khoi bo cuc: .user-menu__dropdown -->
       <div v-if="open" class="user-menu__dropdown" role="menu">
+        <!-- Khoi bo cuc: .user-menu__head -->
         <div class="user-menu__head">
           <strong>{{ user.name }}</strong>
           <span>{{ user.email }}</span>
@@ -82,10 +85,11 @@ onBeforeUnmount(() => document.removeEventListener("click", handleOutside));
           }}</span>
         </div>
 
+        <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
         <RouterLink
           v-if="user.isStaff"
           class="user-menu__item"
-          to="/admin/dashboard"
+          :to="dashboardPath"
           @click="close"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -97,6 +101,7 @@ onBeforeUnmount(() => document.removeEventListener("click", handleOutside));
           Bảng điều khiển
         </RouterLink>
 
+        <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
         <RouterLink class="user-menu__item" to="/profile" @click="close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="8" r="3.4" />
@@ -105,6 +110,7 @@ onBeforeUnmount(() => document.removeEventListener("click", handleOutside));
           Hồ sơ cá nhân
         </RouterLink>
 
+        <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
         <RouterLink
           v-if="!user.isStaff"
           class="user-menu__item"
@@ -118,14 +124,16 @@ onBeforeUnmount(() => document.removeEventListener("click", handleOutside));
           Sách đã mượn
         </RouterLink>
 
-        <RouterLink class="user-menu__item" to="/books" @click="close">
+        <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
+        <!-- <RouterLink class="user-menu__item" to="/books" @click="close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.2-3.2" />
           </svg>
           Khám phá sách
-        </RouterLink>
+        </RouterLink> -->
 
+        <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
         <button
           type="button"
           class="user-menu__item user-menu__item--danger"

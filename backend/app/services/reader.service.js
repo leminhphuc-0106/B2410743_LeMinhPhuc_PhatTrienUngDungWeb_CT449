@@ -27,6 +27,7 @@ class ReaderService {
     const reader = this.extractReaderData(payload);
 
     reader.MaDocGia = new ObjectId();
+    reader.TrangThai = "HoatDong";
 
     const result = await this.Reader.insertOne(reader);
 
@@ -97,6 +98,27 @@ class ReaderService {
     return await this.Reader.find({}).toArray();
   }
 
+// Hàm setStatus (khóa / mở khóa tài khoản độc giả).
+  async setStatus(id, TrangThai) {
+    if (!ObjectId.isValid(id)) return null;
+
+    return await this.Reader.findOneAndUpdate(
+      { MaDocGia: new ObjectId(id) },
+      { $set: { TrangThai } },
+      { returnDocument: "after" }
+    );
+  }
+
+// Hàm changePassword (cập nhật mật khẩu đã băm).
+  async changePassword(id, hashedPassword) {
+    if (!ObjectId.isValid(id)) return null;
+
+    return await this.Reader.findOneAndUpdate(
+      { MaDocGia: new ObjectId(id) },
+      { $set: { MatKhau: hashedPassword } },
+      { returnDocument: "after" }
+    );
+  }
 }
 
 module.exports = ReaderService;

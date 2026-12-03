@@ -25,6 +25,7 @@ class StaffService {
     const staff = this.extractStaffData(payload);
 
     staff.MSNV = new ObjectId();
+    staff.TrangThai = "HoatDong";
 
     const result = await this.Staff.insertOne(staff);
 
@@ -92,6 +93,38 @@ class StaffService {
     return await this.Staff.find({}).toArray();
   }
 
+// Hàm setStatus (khóa / mở khóa tài khoản nhân viên).
+  async setStatus(id, TrangThai) {
+    if (!ObjectId.isValid(id)) return null;
+
+    return await this.Staff.findOneAndUpdate(
+      { MSNV: new ObjectId(id) },
+      { $set: { TrangThai } },
+      { returnDocument: "after" }
+    );
+  }
+
+// Hàm changePassword (cập nhật mật khẩu đã băm).
+  async changePassword(id, hashedPassword) {
+    if (!ObjectId.isValid(id)) return null;
+
+    return await this.Staff.findOneAndUpdate(
+      { MSNV: new ObjectId(id) },
+      { $set: { Password: hashedPassword } },
+      { returnDocument: "after" }
+    );
+  }
+
+// Hàm setRole (phân quyền nhân viên).
+  async setRole(id, ChucVu) {
+    if (!ObjectId.isValid(id)) return null;
+
+    return await this.Staff.findOneAndUpdate(
+      { MSNV: new ObjectId(id) },
+      { $set: { ChucVu } },
+      { returnDocument: "after" }
+    );
+  }
 }
 
 module.exports = StaffService;

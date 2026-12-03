@@ -1,20 +1,22 @@
 <script setup>
+// Import cac thu vien, component va dich vu ma component su dung.
 import { computed, onMounted, ref } from "vue";
-import AdminPageHeader from "../components/admin/AdminPageHeader.vue";
-import AdminStatCard from "../components/admin/AdminStatCard.vue";
-import AdminPanel from "../components/admin/AdminPanel.vue";
-import AdminBarChart from "../components/admin/AdminBarChart.vue";
-import AdminDonutChart from "../components/admin/AdminDonutChart.vue";
-import AdminTable from "../components/admin/AdminTable.vue";
-import { borrowApi, dashboardApi } from "../services/api.service.js";
+import PortalPageHeader from "../../components/common/PortalPageHeader.vue";
+import PortalStatCard from "../../components/common/PortalStatCard.vue";
+import PortalPanel from "../../components/common/PortalPanel.vue";
+import PortalBarChart from "../../components/common/PortalBarChart.vue";
+import PortalDonutChart from "../../components/common/PortalDonutChart.vue";
+import PortalTable from "../../components/common/PortalTable.vue";
+import { borrowApi, dashboardApi } from "../../services/api.service.js";
 import {
   borrowStatus,
   formatDate,
   formatMoney,
   initials,
   readerName,
-} from "../utils/format";
+} from "../../utils/format";
 
+// Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
 const loading = ref(true);
 const error = ref("");
 
@@ -29,6 +31,16 @@ const overview = ref({
 });
 
 const borrows = ref([]);
+const topBorrowed = ref([]);
+const activity = ref({
+  total: 0,
+  returned: 0,
+  borrowing: 0,
+  pending: 0,
+  rejected: 0,
+  overdue: 0,
+  renewPending: 0,
+});
 
 const today = new Date().toLocaleDateString("vi-VN", {
   day: "2-digit",
@@ -36,14 +48,15 @@ const today = new Date().toLocaleDateString("vi-VN", {
   year: "numeric",
 });
 
+// Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
 const activeBorrows = computed(
   () => borrows.value.filter((item) => !item.NgayTra).length
 );
 
 const statusColors = {
-  returned: "#0b0b0c",
-  borrowing: "#6b6b72",
-  overdue: "#c2c2c7",
+  returned: "#4a4d33",
+  borrowing: "#8b9a7d",
+  overdue: "#9c6b4f",
 };
 
 const statusLabels = {
@@ -92,6 +105,22 @@ const trendData = computed(() => {
   });
 });
 
+const topBorrowedMax = computed(() =>
+  topBorrowed.value.reduce(
+    (max, item) => Math.max(max, Number(item.total) || 0),
+    0
+  )
+);
+
+function borrowedHeat(total) {
+  const ratio = topBorrowedMax.value
+    ? (Number(total) || 0) / topBorrowedMax.value
+    : 0;
+  if (ratio >= 0.66) return "high";
+  if (ratio >= 0.33) return "mid";
+  return "low";
+}
+
 const readerColumns = [
   { key: "reader", label: "Độc giả" },
   { key: "email", label: "Email" },
@@ -104,14 +133,24 @@ const bookColumns = [
   { key: "rating", label: "Đánh giá", align: "right", width: "120px" },
 ];
 
+const topBorrowedColumns = [
+  { key: "rank", label: "#", width: "50px" },
+  { key: "book", label: "Sách" },
+  { key: "total", label: "Lượt mượn", align: "right", width: "110px" },
+];
+
+// Ham xu ly nghiep vu, tuong tac nguoi dung va luong du lieu cua component.
 async function loadData() {
   loading.value = true;
   error.value = "";
 
-  const [overviewResult, borrowsResult] = await Promise.allSettled([
-    dashboardApi.overview(),
-    borrowApi.findAll(),
-  ]);
+  const [overviewResult, borrowsResult, topResult, activityResult] =
+    await Promise.allSettled([
+      dashboardApi.overview(),
+      borrowApi.findAll(),
+      dashboardApi.topBorrowed({ days: 7, limit: 5 }),
+      dashboardApi.activity(),
+    ]);
 
   if (overviewResult.status === "fulfilled") {
     overview.value = {
@@ -126,6 +165,16 @@ async function loadData() {
       : [];
   }
 
+  if (topResult.status === "fulfilled") {
+    topBorrowed.value = Array.isArray(topResult.value.data)
+      ? topResult.value.data
+      : [];
+  }
+
+  if (activityResult.status === "fulfilled") {
+    activity.value = { ...activity.value, ...activityResult.value.data };
+  }
+
   if (
     overviewResult.status === "rejected" &&
     borrowsResult.status === "rejected"
@@ -138,17 +187,21 @@ async function loadData() {
   loading.value = false;
 }
 
+// Thiet lap vong doi hoac theo doi thay doi de dong bo du lieu va su kien.
 onMounted(loadData);
 </script>
 
 <template>
+  <!-- Khoi bo cuc: .admin-dashboard -->
   <div class="admin-dashboard">
-    <AdminPageHeader
+    <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
+    <PortalPageHeader
       eyebrow="Bảng điều khiển"
       title="Tổng quan thư viện"
       :description="`Số liệu hoạt động thư viện ngày ${today}`"
     >
       <template #actions>
+        <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
         <button
           class="btn btn--ghost"
           type="button"
@@ -159,15 +212,18 @@ onMounted(loadData);
           {{ loading ? "Đang tải…" : "Làm mới dữ liệu" }}
         </button>
       </template>
-    </AdminPageHeader>
+    </PortalPageHeader>
 
+    <!-- Khoi bo cuc: .admin-alert -->
     <div v-if="error" class="admin-alert" role="alert">
       <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
       <span>{{ error }}</span>
     </div>
 
+    <!-- Khoi bo cuc: .admin-stats -->
     <div class="admin-stats">
-      <AdminStatCard
+      <!-- Component: PortalStatCard -->
+      <PortalStatCard
         label="Tổng độc giả"
         :value="overview.totalReaders"
         note="Tài khoản độc giả"
@@ -175,7 +231,8 @@ onMounted(loadData);
         icon="bi-people"
         :loading="loading"
       />
-      <AdminStatCard
+      <!-- Component: PortalStatCard -->
+      <PortalStatCard
         label="Kho sách"
         :value="overview.totalBooks"
         note="Đầu sách trong hệ thống"
@@ -183,7 +240,8 @@ onMounted(loadData);
         icon="bi-book"
         :loading="loading"
       />
-      <AdminStatCard
+      <!-- Component: PortalStatCard -->
+      <PortalStatCard
         label="Đang mượn"
         :value="activeBorrows"
         note="Phiếu mượn chưa trả"
@@ -191,7 +249,8 @@ onMounted(loadData);
         icon="bi-arrow-left-right"
         :loading="loading"
       />
-      <AdminStatCard
+      <!-- Component: PortalStatCard -->
+      <PortalStatCard
         label="Tổng tiền phạt"
         :value="formatMoney(overview.totalFines)"
         note="Đã ghi nhận trên hệ thống"
@@ -199,31 +258,48 @@ onMounted(loadData);
         icon="bi-cash-coin"
         :loading="loading"
       />
+      <!-- Component: PortalStatCard -->
+      <PortalStatCard
+        label="Yêu cầu chờ duyệt"
+        :value="activity.pending + activity.renewPending"
+        note="Mượn mới và gia hạn"
+        note-icon="bi-hourglass-split"
+        icon="bi-inbox"
+        :loading="loading"
+      />
     </div>
 
+    <!-- Khoi bo cuc: .admin-dashboard__charts -->
     <div class="admin-dashboard__charts">
-      <AdminPanel
+      <!-- Component: PortalPanel -->
+      <PortalPanel
         title="Xu hướng mượn sách"
         description="Số lượng phiếu mượn trong 7 ngày gần nhất"
       >
-        <AdminBarChart :data="trendData" />
-      </AdminPanel>
+        <!-- Component: PortalBarChart -->
+        <PortalBarChart :data="trendData" />
+      </PortalPanel>
 
-      <AdminPanel
+      <!-- Component: PortalPanel -->
+      <PortalPanel
         title="Tỷ lệ trạng thái"
         description="Phân bố phiếu mượn theo tình trạng"
       >
-        <AdminDonutChart :data="statusData" />
-      </AdminPanel>
+        <!-- Component: PortalDonutChart -->
+        <PortalDonutChart :data="statusData" />
+      </PortalPanel>
     </div>
 
+    <!-- Khoi bo cuc: .admin-dashboard__lists -->
     <div class="admin-dashboard__lists">
-      <AdminPanel
+      <!-- Component: PortalPanel -->
+      <PortalPanel
         title="Độc giả mới đăng ký"
         description="Năm tài khoản độc giả gần nhất"
         flush
       >
-        <AdminTable
+        <!-- Component: PortalTable -->
+        <PortalTable
           :columns="readerColumns"
           :rows="overview.recentUsers"
           row-key="MaDocGia"
@@ -231,8 +307,10 @@ onMounted(loadData);
           empty-text="Chưa có độc giả mới."
         >
           <template #cell-reader="{ row }">
+            <!-- Khoi bo cuc: .admin-person -->
             <div class="admin-person">
               <span class="admin-avatar">{{ initials(readerName(row)) }}</span>
+              <!-- Khoi bo cuc: .admin-person__text -->
               <div class="admin-person__text">
                 <strong>{{ readerName(row) }}</strong>
                 <span>Sinh ngày {{ formatDate(row.NgaySinh) }}</span>
@@ -247,15 +325,17 @@ onMounted(loadData);
           <template #cell-tag>
             <span class="admin-tag admin-tag--solid">Mới</span>
           </template>
-        </AdminTable>
-      </AdminPanel>
+        </PortalTable>
+      </PortalPanel>
 
-      <AdminPanel
+      <!-- Component: PortalPanel -->
+      <PortalPanel
         title="Top sách được yêu thích"
         description="Xếp hạng theo điểm đánh giá trung bình"
         flush
       >
-        <AdminTable
+        <!-- Component: PortalTable -->
+        <PortalTable
           :columns="bookColumns"
           :rows="overview.topBooks"
           row-key="MaSach"
@@ -279,8 +359,43 @@ onMounted(loadData);
               {{ row.totalReviews || 0 }} đánh giá
             </span>
           </template>
-        </AdminTable>
-      </AdminPanel>
+        </PortalTable>
+      </PortalPanel>
+
+      <!-- Component: PortalPanel -->
+      <PortalPanel
+        title="Sách mượn nhiều trong 7 ngày"
+        description="Xếp hạng theo số lượt mượn gần đây"
+        flush
+      >
+        <!-- Component: PortalTable -->
+        <PortalTable
+          :columns="topBorrowedColumns"
+          :rows="topBorrowed"
+          row-key="MaSach"
+          :loading="loading"
+          empty-text="Chưa có lượt mượn trong 7 ngày."
+        >
+          <template #cell-rank="{ row }">
+            <span class="admin-cell-strong">
+              {{ topBorrowed.indexOf(row) + 1 }}
+            </span>
+          </template>
+
+          <template #cell-book="{ row }">
+            <span class="admin-cell-strong">{{ row.TenSach || "—" }}</span>
+          </template>
+
+          <template #cell-total="{ row }">
+            <span
+              class="admin-tag admin-tag--heat"
+              :class="`admin-tag--heat-${borrowedHeat(row.total)}`"
+            >
+              {{ row.total }} lượt
+            </span>
+          </template>
+        </PortalTable>
+      </PortalPanel>
     </div>
   </div>
 </template>

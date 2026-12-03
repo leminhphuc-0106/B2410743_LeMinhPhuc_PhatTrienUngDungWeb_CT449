@@ -29,8 +29,11 @@ defineProps({
 </script>
 
 <template>
+  <!-- Khoi bo cuc: .admin-table-wrap -->
   <div class="admin-table-wrap">
+    <!-- Bang trinh bay du lieu theo hang va cot. -->
     <table class="admin-table">
+      <!-- Dau bang -->
       <thead>
         <tr>
           <th
@@ -44,6 +47,7 @@ defineProps({
         </tr>
       </thead>
 
+      <!-- Noi dung bang -->
       <tbody>
         <template v-if="loading">
           <tr v-for="n in loadingRows" :key="`skeleton-${n}`">
@@ -76,6 +80,7 @@ defineProps({
 
         <tr v-else>
           <td :colspan="columns.length">
+            <!-- Khoi bo cuc: .admin-empty -->
             <div class="admin-empty">
               <i class="bi bi-inbox" aria-hidden="true"></i>
               <strong>{{ emptyText }}</strong>

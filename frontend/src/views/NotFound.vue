@@ -1,5 +1,7 @@
 <template>
+    <!-- Khoi bo cuc: .min-h-screen -->
     <div class="min-h-screen flex flex-col items-center justify-center bg-gray-100 text-gray-800 px-4 text-center">
+        <!-- Khoi bo cuc: .animate-bounce -->
         <div class="animate-bounce text-red-600 text-8xl font-extrabold drop-shadow-lg">
             404
         </div>

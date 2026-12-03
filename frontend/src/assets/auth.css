@@ -1,39 +1,63 @@
 :root {
-  /* Báº£ng mÃ u tráº¯ng â€“ Ä‘en, chá»‰ dÃ¹ng sáº¯c xÃ¡m trung tÃ­nh. */
+  /* Bảng màu tối giản: trắng – đen chủ đạo, điểm xuyết beige, xám,
+     olive, sage và nâu đất để tạo cảm giác ấm, tinh tế và hài hòa. */
   --paper: #ffffff;
-  --paper-soft: #f6f6f6;
-  --paper-mute: #ededed;
-  --ink: #0b0b0c;
-  --ink-soft: #45454b;
-  --ink-mute: #76767d;
-  --line: #e6e6e6;
-  --line-strong: #d3d3d5;
-  --accent: #0b0b0c;
+  --paper-soft: #f7f4ee;
+  --paper-mute: #ece7dd;
+  --ink: #17170f;
+  --ink-soft: #45443a;
+  --ink-mute: #7a7768;
+  --line: #e7e2d6;
+  --line-strong: #d6d0c1;
+  --accent: #17170f;
   --on-accent: #ffffff;
-  --ok: #157a4c;
-  --ok-soft: #edf6f1;
-  --danger: #b3261e;
-  --danger-soft: #fbeceb;
+
+  /* Basic earthy accents */
+  --beige: #e6ddca;
+  --beige-soft: #f4efe4;
+  --stone: #d8d4c8;
+  --stone-soft: #efede4;
+  --gray-warm: #8f8c80;
+  --olive: #6b6f47;
+  --olive-deep: #4a4d33;
+  --olive-soft: #eef0e4;
+  --sage: #8b9a7d;
+  --sage-soft: #e9ede1;
+  --brown: #6b5844;
+  --brown-soft: #efe8de;
+  --terracotta: #9c6b4f;
+  --terracotta-soft: #f4e9e1;
+  --navy: #26324a;
+  --navy-deep: #1b2437;
+  --navy-soft: #e7eaf0;
+
+  --ok: #5c6b45;
+  --ok-soft: #eef1e6;
+  --warning: #9a7b3f;
+  --warning-soft: #f6efdf;
+  --danger: #9c4a3c;
+  --danger-soft: #f6e9e6;
+
   --radius-lg: 24px;
   --radius-md: 16px;
   --radius-sm: 12px;
-  --shadow-card: 0 1px 2px rgba(11, 11, 12, 0.04),
-    0 28px 70px -40px rgba(11, 11, 12, 0.35);
+  --shadow-card: 0 1px 2px rgba(23, 23, 15, 0.04),
+    0 28px 70px -40px rgba(23, 23, 15, 0.35);
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --font-display: "Times New Roman", Georgia, serif;
 
-  /* Äá»“ng bá»™ biáº¿n Bootstrap vá»›i há»‡ mÃ u Ä‘en â€“ tráº¯ng cá»§a á»©ng dá»¥ng. */
+  /* Đồng bộ biến Bootstrap với hệ màu của ứng dụng. */
   --bs-body-font-family: var(--font-sans);
   --bs-body-color: var(--ink);
   --bs-body-bg: var(--paper);
   --bs-border-color: var(--line);
-  --bs-border-color-translucent: rgba(11, 11, 12, 0.12);
+  --bs-border-color-translucent: rgba(23, 23, 15, 0.12);
   --bs-link-color: var(--ink);
-  --bs-link-color-rgb: 11, 11, 12;
+  --bs-link-color-rgb: 23, 23, 15;
   --bs-link-hover-color: #000000;
   --bs-primary: var(--ink);
-  --bs-primary-rgb: 11, 11, 12;
+  --bs-primary-rgb: 23, 23, 15;
   --bs-emphasis-color: var(--ink);
   --bs-secondary-color: var(--ink-mute);
   --bs-tertiary-bg: var(--paper-soft);
@@ -105,13 +129,13 @@ button {
   min-height: 100vh;
   padding: clamp(28px, 4vw, 56px);
   overflow: hidden;
-  background-color: var(--paper-soft);
+  background-color: var(--beige-soft);
   background-image: linear-gradient(
       to right,
-      rgba(11, 11, 12, 0.045) 1px,
+      rgba(107, 111, 71, 0.07) 1px,
       transparent 1px
     ),
-    linear-gradient(to bottom, rgba(11, 11, 12, 0.045) 1px, transparent 1px);
+    linear-gradient(to bottom, rgba(107, 111, 71, 0.07) 1px, transparent 1px);
   background-size: 64px 64px;
   border-right: 1px solid var(--line);
 }
@@ -123,7 +147,7 @@ button {
   height: 58%;
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(11, 11, 12, 0.07),
+    rgba(139, 154, 125, 0.22),
     transparent 68%
   );
   pointer-events: none;
@@ -183,14 +207,14 @@ button {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ink-mute);
+  color: var(--olive);
 }
 
 .eyebrow::before {
   content: "";
   width: 26px;
   height: 1px;
-  background: var(--ink-mute);
+  background: var(--olive);
 }
 
 .auth__headline {
@@ -293,7 +317,7 @@ button {
 }
 
 .auth__panel-head .eyebrow {
-  color: var(--ink-mute);
+  color: var(--olive);
 }
 
 .auth__title {
@@ -358,17 +382,17 @@ button {
 }
 
 .field__input::placeholder {
-  color: #a1a1a8;
+  color: var(--gray-warm);
 }
 
 .field__input:hover {
-  border-color: #c4c4c8;
+  border-color: var(--line-strong);
 }
 
 .field__input:focus {
   outline: none;
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(11, 11, 12, 0.08);
+  border-color: var(--olive);
+  box-shadow: 0 0 0 3px rgba(107, 111, 71, 0.12);
 }
 
 /* Ghi Ä‘Ã¨ cÃ¡c thuá»™c tÃ­nh máº·c Ä‘á»‹nh cá»§a Bootstrap form-control/form-select. */
@@ -444,8 +468,8 @@ select.field__input {
 
 .form-alert--error {
   background: var(--danger-soft);
-  border-color: rgba(179, 38, 30, 0.18);
-  color: #8c1d17;
+  border-color: rgba(156, 74, 60, 0.2);
+  color: var(--danger);
 }
 
 .form-alert svg {
@@ -480,12 +504,18 @@ select.field__input {
 
 .btn--primary:hover:not(:disabled) {
   background: #000000;
+  color: var(--on-accent);
   transform: translateY(-1px);
   box-shadow: 0 18px 36px -16px rgba(11, 11, 12, 0.75);
 }
 
 .btn--primary:active:not(:disabled) {
+  color: var(--on-accent);
   transform: translateY(0);
+}
+
+.btn--primary:focus-visible {
+  color: var(--on-accent);
 }
 
 .btn--ghost {
@@ -569,18 +599,18 @@ select.field__input {
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(38, 50, 74, 0.16);
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ink-soft);
-  background: var(--paper-soft);
+  color: var(--navy);
+  background: var(--navy-soft);
 }
 
 .portal-chip svg {
-  color: var(--ink-mute);
+  color: var(--navy);
 }
 
 /* Success state */

@@ -15,6 +15,13 @@ class AuthService {
     // Trả về null nếu không tìm thấy account
     if (!account) return null;
 
+    // Tài khoản bị khóa thì không cho đăng nhập
+    if (account.TrangThai && account.TrangThai !== "HoatDong") {
+      const error = new Error("Tài khoản đã bị khóa. Vui lòng liên hệ thư viện.");
+      error.statusCode = 403;
+      throw error;
+    }
+
     // Kiểm tra mật khẩu
     const passwordField = PASSWORD_FIELDS[accountType] || "MatKhau";
     const hashedPassword = account[passwordField];

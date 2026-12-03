@@ -12,5 +12,17 @@ router.get(
   verifyEmployee,
   dashboardController.getOverview
 );
+router.get(
+  "/top-borrowed",
+  verifyToken,
+  verifyEmployee,
+  dashboardController.getTopBorrowed
+);
+router.get(
+  "/activity",
+  verifyToken,
+  verifyEmployee,
+  dashboardController.getActivity
+);
 
 module.exports = router;

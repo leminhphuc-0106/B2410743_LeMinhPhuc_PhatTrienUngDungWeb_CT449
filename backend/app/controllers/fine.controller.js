@@ -145,3 +145,49 @@ exports.delete = async (req, res, next) => {
     return next(new ApiError(500, "Lỗi khi xóa phiếu phạt."));
   }
 };
+
+// Hàm recordPayment (ghi nhận thanh toán).
+exports.recordPayment = async (req, res, next) => {
+  try {
+    const fineService = new FineService(MongoDB.client);
+    const fine = await fineService.recordPayment(req.params.id);
+
+    if (!fine) {
+      return next(new ApiError(404, "Không tìm thấy phiếu phạt."));
+    }
+
+    return res.send({
+      message: "Ghi nhận thanh toán thành công.",
+      data: fine,
+    });
+  } catch (error) {
+    console.error("Record payment error:", error);
+    return next(new ApiError(500, "Lỗi khi ghi nhận thanh toán."));
+  }
+};
+
+// Hàm getSummary (thống kê phiếu phạt).
+exports.getSummary = async (req, res, next) => {
+  try {
+    const fineService = new FineService(MongoDB.client);
+    const summary = await fineService.getSummary();
+
+    return res.send(summary);
+  } catch (error) {
+    console.error("Get fine summary error:", error);
+    return next(new ApiError(500, "Lỗi khi lấy thống kê phiếu phạt."));
+  }
+};
+
+// Hàm findMyFines (phiếu phạt của độc giả đang đăng nhập).
+exports.findMyFines = async (req, res, next) => {
+  try {
+    const fineService = new FineService(MongoDB.client);
+    const fines = await fineService.findByReaderId(req.id);
+
+    return res.send(fines);
+  } catch (error) {
+    console.error("Find my fines error:", error);
+    return next(new ApiError(500, "Lỗi khi lấy phiếu phạt cá nhân."));
+  }
+};

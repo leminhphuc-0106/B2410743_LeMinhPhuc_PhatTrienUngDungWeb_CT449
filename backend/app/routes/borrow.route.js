@@ -1,18 +1,30 @@
 const express = require("express");
 const verifyToken = require("../middlewares/verifyToken");
-const verifyStaff = require("../middlewares/verifyStaff");
+const verifyEmployee = require("../middlewares/verifyEmployee");
+const verifyAdmin = require("../middlewares/verifyAdmin");
 const borrowController = require("../controllers/borrow.controller");
 
 const router = express.Router();
 
+router.get("/overdue", verifyToken, verifyEmployee, borrowController.findOverdue);
+router.get("/stats", verifyToken, verifyEmployee, borrowController.getStats);
 router.get("/reader/:MaDocGia", borrowController.findByReader);
 
 router.get("/", borrowController.findAll);
-router.post("/", verifyToken, verifyStaff, borrowController.create);
+
+// Độc giả gửi yêu cầu mượn / gia hạn
+router.post("/request", verifyToken, borrowController.requestBorrow);
+router.put("/:id/renew", verifyToken, borrowController.requestRenew);
+
+// Nhân viên lập phiếu mượn trực tiếp
+router.post("/", verifyToken, verifyEmployee, borrowController.create);
 
 router.get("/:id", borrowController.findOne);
-router.put("/:id", verifyToken, verifyStaff, borrowController.update);
-router.put("/:id/return", verifyToken, verifyStaff, borrowController.returnBook);
-router.delete("/:id",verifyToken, verifyStaff, borrowController.delete);
+router.put("/:id", verifyToken, verifyEmployee, borrowController.update);
+router.put("/:id/approve", verifyToken, verifyEmployee, borrowController.approve);
+router.put("/:id/reject", verifyToken, verifyEmployee, borrowController.reject);
+router.put("/:id/approve-renew", verifyToken, verifyEmployee, borrowController.approveRenew);
+router.put("/:id/return", verifyToken, verifyEmployee, borrowController.returnBook);
+router.delete("/:id", verifyToken, verifyAdmin, borrowController.delete);
 
 module.exports = router;

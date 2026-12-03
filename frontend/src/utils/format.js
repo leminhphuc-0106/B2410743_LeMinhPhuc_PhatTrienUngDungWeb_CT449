@@ -41,8 +41,22 @@ export function initials(name) {
 }
 
 export function borrowStatus(borrow) {
-  if (borrow?.NgayTra) {
+  if (borrow?.NgayTra || borrow?.TrangThai === "DaTra") {
     return { label: "Đã trả", tone: "ok" };
+  }
+
+  if (borrow?.TrangThai === "ChoDuyet") {
+    return { label: "Chờ duyệt", tone: "warn" };
+  }
+
+  if (borrow?.TrangThai === "TuChoi") {
+    return { label: "Từ chối", tone: "danger" };
+  }
+
+  const dueDate = borrow?.NgayHenTra ? new Date(borrow.NgayHenTra) : null;
+
+  if (dueDate && !Number.isNaN(dueDate.getTime()) && dueDate < new Date()) {
+    return { label: "Quá hạn", tone: "danger" };
   }
 
   const borrowDate = borrow?.NgayMuon ? new Date(borrow.NgayMuon) : null;
@@ -56,4 +70,16 @@ export function borrowStatus(borrow) {
   }
 
   return { label: "Đang mượn", tone: "warn" };
+}
+
+export function borrowStatusLabel(status) {
+  const labels = {
+    ChoDuyet: "Chờ duyệt",
+    DaDuyet: "Đã duyệt",
+    DangMuon: "Đang mượn",
+    DaTra: "Đã trả",
+    TuChoi: "Từ chối",
+  };
+
+  return labels[status] || "Đang mượn";
 }

@@ -1,4 +1,5 @@
 <script setup>
+// Import cac thu vien, component va dich vu ma component su dung.
 import { computed } from "vue";
 
 const props = defineProps({
@@ -13,6 +14,7 @@ const RADIUS = 54;
 const STROKE = 16;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
+// Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
 const total = computed(() =>
   props.data.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
 );
@@ -39,7 +41,9 @@ const segments = computed(() => {
 </script>
 
 <template>
+  <!-- Khoi bo cuc: .admin-donut -->
   <div class="admin-donut">
+    <!-- Khoi bo cuc: .admin-donut__figure -->
     <div class="admin-donut__figure">
       <svg :viewBox="`0 0 ${SIZE} ${SIZE}`" aria-hidden="true">
         <circle
@@ -65,13 +69,16 @@ const segments = computed(() => {
         />
       </svg>
 
+      <!-- Khoi bo cuc: .admin-donut__center -->
       <div class="admin-donut__center">
         <strong>{{ total }}</strong>
         <span>Phiếu mượn</span>
       </div>
     </div>
 
+    <!-- Khoi bo cuc: .admin-legend -->
     <div class="admin-legend">
+      <!-- Khoi bo cuc -->
       <div
         v-for="item in data"
         :key="item.label"

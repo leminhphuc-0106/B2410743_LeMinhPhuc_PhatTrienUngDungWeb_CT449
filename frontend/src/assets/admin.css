@@ -253,9 +253,9 @@
 }
 
 .admin-nav__link.is-active {
-  background: var(--ink);
+  background: var(--navy-deep);
   color: var(--on-accent);
-  box-shadow: 0 12px 24px -16px rgba(11, 11, 12, 0.75);
+  box-shadow: 0 12px 24px -16px rgba(27, 36, 55, 0.7);
 }
 
 .admin-nav__link.is-active i {
@@ -317,7 +317,7 @@
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-mute);
+  color: var(--navy);
 }
 
 .admin-page-head h1 {
@@ -372,14 +372,13 @@
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 16px;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease,
-    transform 0.18s ease;
+  transition: none;
 }
 
 .admin-stat:hover {
-  border-color: var(--line-strong);
-  box-shadow: 0 22px 44px -36px rgba(11, 11, 12, 0.45);
-  transform: translateY(-2px);
+  border-color: var(--line);
+  box-shadow: none;
+  transform: none;
 }
 
 .admin-stat__top {
@@ -434,6 +433,31 @@
 .admin-stat__foot strong {
   font-weight: 600;
   color: var(--ink-soft);
+}
+
+/* Điểm nhấn màu đất luân phiên cho từng thẻ thống kê */
+.admin-stat:nth-child(4n + 1) .admin-stat__icon {
+  background: var(--sage-soft);
+  border-color: rgba(107, 111, 71, 0.16);
+  color: var(--olive-deep);
+}
+
+.admin-stat:nth-child(4n + 2) .admin-stat__icon {
+  background: var(--beige-soft);
+  border-color: rgba(107, 88, 68, 0.14);
+  color: var(--brown);
+}
+
+.admin-stat:nth-child(4n + 3) .admin-stat__icon {
+  background: var(--navy-soft);
+  border-color: rgba(38, 50, 74, 0.16);
+  color: var(--navy);
+}
+
+.admin-stat:nth-child(4n + 4) .admin-stat__icon {
+  background: var(--stone-soft);
+  border-color: var(--line-strong);
+  color: var(--gray-warm);
 }
 
 /* ---------- Panel ---------- */
@@ -524,18 +548,75 @@
   min-height: 2px;
   margin: 0 auto;
   border-radius: 6px 6px 2px 2px;
-  background: linear-gradient(180deg, #2f2f33, var(--ink));
+  background: var(--olive);
   transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.admin-chart__col:nth-child(even) .admin-chart__bar {
-  background: linear-gradient(180deg, #8a8a90, #5a5a60);
+/* Thang nhiệt mượn sách: nhiều → olive đậm, vừa → sage, ít → beige/xám. */
+.admin-chart__bar--high {
+  background: linear-gradient(180deg, #7d8455, var(--olive-deep));
+}
+
+.admin-chart__bar--mid {
+  background: linear-gradient(180deg, #a3b094, var(--sage));
+}
+
+.admin-chart__bar--low {
+  background: linear-gradient(180deg, #ded8ca, var(--stone));
+}
+
+.admin-chart__value--high {
+  color: var(--olive-deep);
+}
+
+.admin-chart__value--mid {
+  color: var(--olive);
+}
+
+.admin-chart__value--low {
+  color: var(--ink-mute);
 }
 
 .admin-chart__label {
   font-size: 10.5px;
   color: var(--ink-mute);
   white-space: nowrap;
+}
+
+.admin-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--ink-mute);
+}
+
+.admin-chart__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-chart__legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.admin-chart__legend .is-high {
+  background: var(--olive-deep);
+}
+
+.admin-chart__legend .is-mid {
+  background: var(--sage);
+}
+
+.admin-chart__legend .is-low {
+  background: var(--stone);
 }
 
 .admin-chart--empty {
@@ -748,21 +829,44 @@
 }
 
 .admin-tag--ok {
-  border-color: rgba(21, 122, 76, 0.22);
+  border-color: rgba(92, 107, 69, 0.24);
   background: var(--ok-soft);
-  color: var(--ok);
+  color: var(--olive-deep);
 }
 
 .admin-tag--warn {
-  border-color: rgba(183, 121, 31, 0.24);
-  background: #fbf3e4;
-  color: #8a5a12;
+  border-color: rgba(154, 123, 63, 0.24);
+  background: var(--warning-soft);
+  color: var(--brown);
 }
 
 .admin-tag--danger {
-  border-color: rgba(179, 38, 30, 0.22);
+  border-color: rgba(156, 74, 60, 0.24);
   background: var(--danger-soft);
   color: var(--danger);
+}
+
+/* Thang nhiệt cho số lượt mượn: tách biệt rõ nhiều / vừa / ít */
+.admin-tag--heat {
+  border-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-tag--heat-high {
+  background: var(--olive-deep);
+  color: var(--on-accent);
+}
+
+.admin-tag--heat-mid {
+  background: var(--sage-soft);
+  border-color: rgba(107, 111, 71, 0.2);
+  color: var(--olive-deep);
+}
+
+.admin-tag--heat-low {
+  background: var(--stone-soft);
+  border-color: var(--line-strong);
+  color: var(--ink-mute);
 }
 
 .admin-tag--solid {
@@ -892,7 +996,7 @@
 
 .admin-rating i {
   font-size: 11px;
-  color: #b7791f;
+  color: var(--warning);
 }
 
 /* ---------- Responsive ---------- */
@@ -970,5 +1074,165 @@
 
   .admin-chart__value {
     font-size: 10px;
+  }
+}
+
+/* ---------- Modal + form ---------- */
+body.admin-modal-open {
+  overflow: hidden;
+}
+
+.admin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: rgba(11, 11, 12, 0.5);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+
+.admin-modal__dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100vh - 48px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 40px 90px -40px rgba(11, 11, 12, 0.6);
+  animation: admin-modal-in 0.2s ease both;
+}
+
+@keyframes admin-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.admin-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-modal__title h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.admin-modal__title p {
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-mute);
+}
+
+.admin-modal__close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.admin-modal__close:hover {
+  background: var(--paper-soft);
+  color: var(--ink);
+}
+
+.admin-modal__body {
+  padding: 22px;
+  overflow-y: auto;
+}
+
+.admin-modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--line);
+  background: var(--paper-soft);
+}
+
+.admin-modal .btn {
+  width: auto;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.admin-form {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-form__full {
+  grid-column: 1 / -1;
+}
+
+.admin-form .field__input {
+  height: 44px;
+}
+
+.admin-form textarea.field__input {
+  height: auto;
+  min-height: 92px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.admin-form__required {
+  color: var(--danger);
+  margin-left: 2px;
+}
+
+.admin-alert--success {
+  border-color: rgba(21, 122, 76, 0.22);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+@media (max-width: 560px) {
+  .admin-modal {
+    align-items: flex-start;
+    padding: 16px 12px;
+  }
+
+  .admin-modal__dialog {
+    max-height: calc(100vh - 32px);
+  }
+
+  .admin-form__grid {
+    grid-template-columns: 1fr;
   }
 }

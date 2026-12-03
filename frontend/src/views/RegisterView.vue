@@ -1,4 +1,5 @@
 <script setup>
+// Import cac thu vien, component va dich vu ma component su dung.
 import { computed, reactive, ref } from 'vue'
 import AuthShell from '../components/AuthShell.vue'
 import { authApi } from '../services/api.service.js'
@@ -22,6 +23,7 @@ const form = reactive({
 })
 
 const errors = reactive({})
+// Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
 const serverError = ref('')
 const loading = ref(false)
 const showPassword = ref(false)
@@ -30,6 +32,7 @@ const registered = ref(null)
 const today = new Date().toISOString().slice(0, 10)
 
 // Tính điểm cường độ mật khẩu theo độ dài và các loại ký tự.
+// Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
 const passwordStrength = computed(() => {
   const value = form.MatKhau
   let score = 0
@@ -48,6 +51,7 @@ const strengthLabel = computed(
 )
 
 // Xóa thông báo lỗi tại một trường của biểu mẫu.
+// Ham xu ly nghiep vu, tuong tac nguoi dung va luong du lieu cua component.
 function clearError(key) {
   delete errors[key]
 }
@@ -120,6 +124,7 @@ async function handleSubmit() {
 
 
 <template>
+  <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
   <AuthShell
     eyebrow="Tạo tài khoản"
     headline="Bắt đầu hành trình<br /><em>đọc sách.</em>"
@@ -129,6 +134,7 @@ async function handleSubmit() {
     brand-to="/login"
   >
     <template v-if="registered">
+      <!-- Khoi bo cuc: .auth-success -->
       <div class="auth-success">
         <span class="auth-success__icon">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -139,7 +145,9 @@ async function handleSubmit() {
         <h2>Đăng ký thành công</h2>
         <p>Tài khoản độc giả của bạn đã được tạo.</p>
 
+        <!-- Khoi bo cuc: .auth-success__account -->
         <div class="auth-success__account">
+          <!-- Danh sach thong tin -->
           <dl>
             <dt>Họ tên</dt>
             <dd>{{ [registered.HoLot, registered.Ten].filter(Boolean).join(' ') || '—' }}</dd>
@@ -150,11 +158,13 @@ async function handleSubmit() {
           </dl>
         </div>
 
+        <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
         <RouterLink class="btn btn--primary" to="/login">Đến trang đăng nhập</RouterLink>
       </div>
     </template>
 
     <template v-else>
+      <!-- Thanh phan bo cuc hoac dieu huong quan trong cua trang. -->
       <header class="auth__panel-head">
         <span class="eyebrow">Đăng ký độc giả</span>
         <h2 class="auth__title">Tạo tài khoản mới</h2>
@@ -163,7 +173,9 @@ async function handleSubmit() {
         </p>
       </header>
 
+      <!-- Bieu mau thu thap va gui du lieu nguoi dung. -->
       <form class="auth-form" novalidate @submit.prevent="handleSubmit">
+        <!-- Khoi bo cuc: .form-alert -->
         <div v-if="serverError" class="form-alert form-alert--error" role="alert">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
@@ -173,9 +185,13 @@ async function handleSubmit() {
           <span>{{ serverError }}</span>
         </div>
 
+        <!-- Khoi bo cuc: .row -->
         <div class="row g-3">
+          <!-- Khoi bo cuc: .field -->
           <div class="field col-12 col-md-6">
+            <!-- Nhan mo ta truong du lieu tuong ung. -->
             <label class="field__label" for="reg-holot">Họ lót *</label>
+            <!-- Truong nhap du lieu hoac dieu kien tim kiem/loc. -->
             <input
               id="reg-holot"
               v-model="form.HoLot"
@@ -190,8 +206,11 @@ async function handleSubmit() {
             <span v-if="errors.HoLot" class="field__error">{{ errors.HoLot }}</span>
           </div>
 
+          <!-- Khoi bo cuc: .field -->
           <div class="field col-12 col-md-6">
+            <!-- Nhan mo ta truong du lieu tuong ung. -->
             <label class="field__label" for="reg-ten">Tên *</label>
+            <!-- Truong nhap du lieu hoac dieu kien tim kiem/loc. -->
             <input
               id="reg-ten"
               v-model="form.Ten"
@@ -207,8 +226,11 @@ async function handleSubmit() {
           </div>
         </div>
 
+        <!-- Khoi bo cuc: .field -->
         <div class="field">
+          <!-- Nhan mo ta truong du lieu tuong ung. -->
           <label class="field__label" for="reg-email">Email *</label>
+          <!-- Truong nhap du lieu hoac dieu kien tim kiem/loc. -->
           <input
             id="reg-email"
             v-model="form.Email"
@@ -223,9 +245,13 @@ async function handleSubmit() {
           <span v-if="errors.Email" class="field__error">{{ errors.Email }}</span>
         </div>
 
+        <!-- Khoi bo cuc: .row -->
         <div class="row g-3">
+          <!-- Khoi bo cuc: .field -->
           <div class="field col-12 col-md-6">
+            <!-- Nhan mo ta truong du lieu tuong ung. -->
             <label class="field__label" for="reg-ngaysinh">Ngày sinh</label>
+            <!-- Truong nhap du lieu hoac dieu kien tim kiem/loc. -->
             <input
               id="reg-ngaysinh"
               v-model="form.NgaySinh"
@@ -239,8 +265,11 @@ async function handleSubmit() {
             <span v-if="errors.NgaySinh" class="field__error">{{ errors.NgaySinh }}</span>
           </div>
 
+          <!-- Khoi bo cuc: .field -->
           <div class="field col-12 col-md-6">
+            <!-- Nhan mo ta truong du lieu tuong ung. -->
             <label class="field__label" for="reg-phai">Giới tính</label>
+            <!-- Truong nguoi dung chon hoac nhap thong tin chi tiet. -->
             <select id="reg-phai" v-model="form.Phai" class="field__input form-select" name="Phai">
               <option value="">Chọn</option>
               <option value="Nam">Nam</option>
@@ -250,9 +279,13 @@ async function handleSubmit() {
           </div>
         </div>
 
+        <!-- Khoi bo cuc: .row -->
         <div class="row g-3">
+          <!-- Khoi bo cuc: .field -->
           <div class="field col-12 col-md-6">
+            <!-- Nhan mo ta truong du lieu tuong ung. -->
             <label class="field__label" for="reg-dienthoai">Điện thoại</label>
+            <!-- Truong nhap du lieu hoac dieu kien tim kiem/loc. -->
             <input
               id="reg-dienthoai"
               v-model="form.DienThoai"
@@ -267,8 +300,11 @@ async function handleSubmit() {
             <span v-if="errors.DienThoai" class="field__error">{{ errors.DienThoai }}</span>
           </div>
 
+          <!-- Khoi bo cuc: .field -->
           <div class="field col-12 col-md-6">
+            <!-- Nhan mo ta truong du lieu tuong ung. -->
             <label class="field__label" for="reg-diachi">Địa chỉ</label>
+            <!-- Truong nhap du lieu hoac dieu kien tim kiem/loc. -->
             <input
               id="reg-diachi"
               v-model="form.DiaChi"
@@ -281,9 +317,13 @@ async function handleSubmit() {
           </div>
         </div>
 
+        <!-- Khoi bo cuc: .field -->
         <div class="field">
+          <!-- Nhan mo ta truong du lieu tuong ung. -->
           <label class="field__label" for="reg-password">Mật khẩu *</label>
+          <!-- Khoi bo cuc: .field__control -->
           <div class="field__control">
+            <!-- Truong nhap du lieu hoac dieu kien tim kiem/loc. -->
             <input
               id="reg-password"
               v-model="form.MatKhau"
@@ -295,6 +335,7 @@ async function handleSubmit() {
               autocomplete="new-password"
               @input="clearError('MatKhau')"
             />
+            <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
             <button
               class="field__toggle"
               type="button"
@@ -315,7 +356,9 @@ async function handleSubmit() {
           </div>
           <span v-if="errors.MatKhau" class="field__error">{{ errors.MatKhau }}</span>
 
+          <!-- Khoi bo cuc: .strength -->
           <div v-if="form.MatKhau" class="strength">
+            <!-- Khoi bo cuc: .strength__track -->
             <div class="strength__track" aria-hidden="true">
               <span
                 v-for="step in 4"
@@ -328,8 +371,11 @@ async function handleSubmit() {
           </div>
         </div>
 
+        <!-- Khoi bo cuc: .field -->
         <div class="field">
+          <!-- Nhan mo ta truong du lieu tuong ung. -->
           <label class="field__label" for="reg-confirm">Xác nhận mật khẩu *</label>
+          <!-- Truong nhap du lieu hoac dieu kien tim kiem/loc. -->
           <input
             id="reg-confirm"
             v-model="form.XacNhanMatKhau"
@@ -344,14 +390,17 @@ async function handleSubmit() {
           <span v-if="errors.XacNhanMatKhau" class="field__error">{{ errors.XacNhanMatKhau }}</span>
         </div>
 
+        <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
         <button class="btn btn--primary" type="submit" :disabled="loading">
           <span v-if="loading" class="btn__spinner" aria-hidden="true"></span>
           {{ loading ? 'Đang tạo tài khoản…' : 'Tạo tài khoản' }}
         </button>
       </form>
 
+      <!-- Khoi bo cuc: .auth__switch -->
       <div class="auth__switch">
         <span>Đã có tài khoản?</span>
+        <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
         <RouterLink class="link" to="/login">Đăng nhập</RouterLink>
       </div>
     </template>

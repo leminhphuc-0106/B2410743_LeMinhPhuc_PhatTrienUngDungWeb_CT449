@@ -199,6 +199,32 @@ class FineService {
       TrangThaiThanhToan: DEFAULT_STATUS,
     });
   }
+
+// Hàm recordPayment (ghi nhận thanh toán).
+  async recordPayment(id) {
+    if (!ObjectId.isValid(id)) return null;
+
+    return await this.Fine.findOneAndUpdate(
+      { MaPhat: new ObjectId(id) },
+      { $set: { TrangThaiThanhToan: "Đã thanh toán", NgayThanhToan: new Date() } },
+      { returnDocument: "after" }
+    );
+  }
+
+// Hàm getSummary (tổng hợp phiếu phạt).
+  async getSummary() {
+    const result = await this.Fine.aggregate([
+      {
+        $group: {
+          _id: "$TrangThaiThanhToan",
+          count: { $sum: 1 },
+          amount: { $sum: "$SoTienPhat" },
+        },
+      },
+    ]).toArray();
+
+    return result;
+  }
 }
 
 module.exports = FineService;

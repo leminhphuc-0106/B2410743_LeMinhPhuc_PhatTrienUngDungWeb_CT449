@@ -28,8 +28,11 @@ defineProps({
 </script>
 
 <template>
+  <!-- Thanh phan hien thi mot muc du lieu doc lap. -->
   <article class="admin-stat">
+    <!-- Khoi bo cuc: .admin-stat__top -->
     <div class="admin-stat__top">
+      <!-- Khoi bo cuc -->
       <div>
         <span class="admin-stat__label">{{ label }}</span>
         <strong class="admin-stat__value">{{ loading ? "—" : value }}</strong>
@@ -39,6 +42,7 @@ defineProps({
       </span>
     </div>
 
+    <!-- Khoi bo cuc: .admin-stat__foot -->
     <div v-if="note" class="admin-stat__foot">
       <i v-if="noteIcon" class="bi" :class="noteIcon" aria-hidden="true"></i>
       <span>{{ note }}</span>

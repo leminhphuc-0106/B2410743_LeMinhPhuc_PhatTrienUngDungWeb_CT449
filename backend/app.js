@@ -3,10 +3,19 @@ const cors = require("cors");
 
 const ApiError = require("./app/api_error");
 
+const path = require('path');
+
 const app = express();
 
 app.use(cors());
+
 app.use(express.json());
+
+// Cho phép truy cập các file trong thư mục upload (DB lưu dạng "upload/...")
+const uploadDir = path.join(__dirname, 'upload');
+
+app.use('/uploads', express.static(uploadDir));
+app.use('/upload', express.static(uploadDir));
 
 app.get("/", (req, res) => {
   res.json({ message: "Welcome to the library!" });
@@ -22,8 +31,10 @@ const borrowRouter = require("./app/routes/borrow.route");
 const commentRouter = require("./app/routes/comment.route");
 const fineRouter = require("./app/routes/fine.route");
 const dashboardRouter = require("./app/routes/dashboard.route");
+const readerBookRouter = require("./app/routes/readerBook.route");
 
 app.use("/api/readers", readerRouter);
+app.use("/api/reader/books", readerBookRouter);
 app.use("/api/employees", staffRouter);
 app.use("/api/books", bookRouter);
 app.use("/api/authors", authorRouter);

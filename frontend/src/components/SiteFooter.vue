@@ -1,6 +1,9 @@
 <template>
+  <!-- Thanh phan bo cuc hoac dieu huong quan trong cua trang. -->
   <footer class="footer">
+    <!-- Khoi bo cuc: .shell -->
     <div class="shell footer__inner">
+      <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
       <RouterLink class="brand brand--footer" to="/">
         <span class="brand__mark">T</span>
         <span class="brand__text">

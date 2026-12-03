@@ -1,5 +1,6 @@
 
 <script setup>
+// Import cac thu vien, component va dich vu ma component su dung.
 import { computed, reactive, ref, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AuthShell from '../components/AuthShell.vue'
@@ -14,19 +15,24 @@ const route = useRoute()
 let redirectTimer = null
 
 // Trang sẽ quay lại sau khi đăng nhập thành công.
+// Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
 const redirectTarget = computed(() => {
   const target = route.query.redirect
   return typeof target === 'string' && target.startsWith('/') ? target : ''
 })
 
 // Xác định trang đích theo vai trò: quản trị viên/nhân viên vào thẳng dashboard.
+// Ham xu ly nghiep vu, tuong tac nguoi dung va luong du lieu cua component.
 function resolveLanding(role) {
   const target = redirectTarget.value
-  const isStaffRole = role === 'admin' || role === 'staff'
+  const isAdminRole = role === 'admin'
+  const isStaffRole = isAdminRole || role === 'staff'
 
   if (isStaffRole) {
-    const inAdminArea = target === '/admin' || target.startsWith('/admin/')
-    return inAdminArea ? target : '/admin/dashboard'
+    // Admin vào cổng /admin, nhân viên vào cổng /staff.
+    const base = isAdminRole ? '/admin' : '/staff'
+    const inOwnArea = target === base || target.startsWith(`${base}/`)
+    return inOwnArea ? target : `${base}/dashboard`
   }
 
   return target || '/'
@@ -45,6 +51,7 @@ const form = reactive({ Email: '', password: '' })
 const errors = reactive({ Email: '', password: '' })
 
 // Quản lý trạng thái đăng nhập, thông báo từ máy chủ và thông tin tài khoản.
+// Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
 const serverError = ref('')
 const loading = ref(false)
 const showPassword = ref(false)
@@ -102,6 +109,7 @@ async function login(email, password) {
 // 4. Lưu token và thông tin tài khoản vào phiên đăng nhập.
 // 5. Cập nhật giao diện khi đăng nhập thành công hoặc thất bại.
 
+// Thiet lap vong doi hoac theo doi thay doi de dong bo du lieu va su kien.
 onBeforeUnmount(() => {
   if (redirectTimer) {
     clearTimeout(redirectTimer)
@@ -178,6 +186,7 @@ function displayName() {
 
 <template>
   <!-- Khung giao diện xác thực dùng chung, chứa phần giới thiệu và nội dung đăng nhập. -->
+  <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
   <AuthShell
     eyebrow="Cổng truy cập"
     headline="Thư viện online mượn sách miễn phí"
@@ -189,6 +198,7 @@ function displayName() {
     <!-- GIAO DIỆN SAU ĐĂNG NHẬP THÀNH CÔNG -->
     <!-- Hiển thị thông báo, thông tin tài khoản và chức năng đăng xuất. -->
     <template v-if="account">
+      <!-- Khoi bo cuc: .auth-success -->
       <div class="auth-success">
         <!-- Biểu tượng xác nhận đăng nhập thành công. -->
         <span class="auth-success__icon">
@@ -210,6 +220,7 @@ function displayName() {
     <!-- Chỉ hiển thị khi chưa có tài khoản đăng nhập thành công. -->
     <template v-else>
       <!-- Tiêu đề và nội dung giới thiệu của biểu mẫu đăng nhập. -->
+      <!-- Thanh phan bo cuc hoac dieu huong quan trong cua trang. -->
       <header class="auth__panel-head">
         <span class="eyebrow">Đăng nhập</span>
         <h2 class="auth__title">Chào mừng trở lại</h2>
@@ -219,6 +230,7 @@ function displayName() {
       </header>
 
       <!-- Biểu mẫu xác thực tài khoản, ngăn trình duyệt tự động submit mặc định. -->
+      <!-- Bieu mau thu thap va gui du lieu nguoi dung. -->
       <form class="auth-form" novalidate @submit.prevent="handleSubmit">
 
         <!-- Hiển thị lỗi tổng quát trả về từ quá trình xác thực trên máy chủ. -->
@@ -234,8 +246,11 @@ function displayName() {
         <!-- NHÓM NHẬP EMAIL -->
         <!-- Liên kết input với dữ liệu form và hiển thị lỗi kiểm tra email. -->
         <div class="field">
+          <!-- Nhan mo ta truong du lieu tuong ung. -->
           <label class="field__label" for="login-email">Email</label>
+          <!-- Khoi bo cuc: .field__control -->
           <div class="field__control">
+            <!-- Truong nhap du lieu hoac dieu kien tim kiem/loc. -->
             <input
               id="login-email"
               v-model="form.Email"
@@ -256,8 +271,11 @@ function displayName() {
         <!-- NHÓM NHẬP MẬT KHẨU -->
         <!-- Cho phép nhập mật khẩu và thay đổi trạng thái hiển thị mật khẩu. -->
         <div class="field">
+          <!-- Nhan mo ta truong du lieu tuong ung. -->
           <label class="field__label" for="login-password">Mật khẩu</label>
+          <!-- Khoi bo cuc: .field__control -->
           <div class="field__control">
+            <!-- Truong nhap du lieu hoac dieu kien tim kiem/loc. -->
             <input
               id="login-password"
               v-model="form.password"
@@ -271,6 +289,7 @@ function displayName() {
             />
 
             <!-- Nút bật/tắt hiển thị mật khẩu bằng cách thay đổi kiểu input. -->
+            <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
             <button
               class="field__toggle"
               type="button"
@@ -300,6 +319,7 @@ function displayName() {
         </div>
 
         <!-- Nút gửi biểu mẫu, vô hiệu hóa trong khi hệ thống đang xử lý đăng nhập. -->
+        <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
         <button class="btn btn--primary" type="submit" :disabled="loading">
           <span v-if="loading" class="btn__spinner" aria-hidden="true"></span>
           {{ loading ? 'Đang đăng nhập…' : 'Đăng nhập' }}
@@ -309,6 +329,7 @@ function displayName() {
       <!-- Liên kết chuyển sang trang đăng ký dành cho người dùng chưa có tài khoản. -->
       <div class="auth__switch">
         <span>Chưa có tài khoản?</span>
+        <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
         <RouterLink class="link" to="/register">Đăng ký độc giả</RouterLink>
       </div>
     </template>

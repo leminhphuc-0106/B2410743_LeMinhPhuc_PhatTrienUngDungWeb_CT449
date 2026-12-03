@@ -1,14 +1,18 @@
 <script setup>
+// Import cac thu vien, component va dich vu ma component su dung.
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import SiteFooter from "../components/SiteFooter.vue";
 import PageHeader from "../components/PageHeader.vue";
 import BookCard from "../components/BookCard.vue";
-import { bookApi, categoryApi } from "../services/api.service.js";
+import { bookApi, categoryApi, readerBookApi } from "../services/api.service.js";
+import { useAuth } from "../composables/useAuth";
 
 const router = useRouter();
+const { isStaff } = useAuth();
 
+// Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
 const books = ref([]);
 const categories = ref([]);
 const loading = ref(true);
@@ -16,6 +20,7 @@ const error = ref("");
 const search = ref("");
 const activeCategory = ref("");
 
+// Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
 const filteredBooks = computed(() => {
   const query = search.value.trim().toLowerCase();
 
@@ -34,6 +39,7 @@ const filteredBooks = computed(() => {
   });
 });
 
+// Ham xu ly nghiep vu, tuong tac nguoi dung va luong du lieu cua component.
 function openBook(book) {
   router.push(`/books/${book.MaSach}`);
 }
@@ -49,7 +55,7 @@ async function loadData() {
 
   try {
     const [bookResponse, categoryResponse] = await Promise.all([
-      bookApi.findAll(),
+      isStaff.value ? bookApi.findAll() : readerBookApi.findAll(),
       categoryApi.findAll(),
     ]);
 
@@ -64,21 +70,28 @@ async function loadData() {
   }
 }
 
+// Thiet lap vong doi hoac theo doi thay doi de dong bo du lieu va su kien.
 onMounted(loadData);
 </script>
 
 <template>
+  <!-- Khoi bo cuc: .site -->
   <div class="site">
+    <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
     <SiteHeader />
 
+    <!-- Vung noi dung chinh cua trang. -->
     <main class="main page__main">
+      <!-- Khoi bo cuc: .shell -->
       <div class="shell">
+        <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
         <PageHeader
           eyebrow="Bộ sưu tập"
           title="Kho sách của thư viện"
           description="Tra cứu toàn bộ đầu sách hiện có, lọc theo thể loại và mở từng cuốn để xem thông tin chi tiết."
         >
           <template #actions>
+            <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
             <button
               class="btn btn--primary"
               type="button"
@@ -90,8 +103,11 @@ onMounted(loadData);
           </template>
         </PageHeader>
 
+        <!-- Khu vuc noi dung: .section -->
         <section class="section section--compact">
+          <!-- Khoi bo cuc: .chips -->
           <div class="chips">
+            <!-- Nut thao tac -->
             <button
               class="chip"
               :class="{ 'is-active': activeCategory === '' }"
@@ -100,6 +116,7 @@ onMounted(loadData);
             >
               Tất cả
             </button>
+            <!-- Nut thao tac -->
             <button
               v-for="category in categories"
               :key="category.MaTheLoai"
@@ -116,7 +133,9 @@ onMounted(loadData);
           </div>
         </section>
 
+        <!-- Khoi bo cuc: .catalog-toolbar -->
         <div class="catalog-toolbar">
+          <!-- Truong du lieu: .catalog-search -->
           <label class="catalog-search">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
@@ -135,31 +154,42 @@ onMounted(loadData);
           </span>
         </div>
 
+        <!-- Khoi bo cuc: .loading-grid -->
         <div v-if="loading" class="loading-grid">
+          <!-- Khoi bo cuc: .loading-card -->
           <div v-for="n in 8" :key="n" class="loading-card">
+            <!-- Khoi bo cuc: .loading-card__cover -->
             <div class="loading-card__cover"></div>
+            <!-- Khoi bo cuc: .loading-card__line -->
             <div class="loading-card__line"></div>
+            <!-- Khoi bo cuc: .loading-card__line -->
             <div class="loading-card__line loading-card__line--short"></div>
           </div>
         </div>
 
+        <!-- Khoi bo cuc: .state -->
         <div v-else-if="error" class="state">
           <h3>Không tải được dữ liệu sách</h3>
           <p>{{ error }}</p>
+          <!-- Nut thao tac: .btn -->
           <button class="btn btn--ghost state__btn" type="button" @click="loadData">
             Thử lại
           </button>
         </div>
 
+        <!-- Khoi bo cuc: .state -->
         <div v-else-if="!filteredBooks.length" class="state">
           <h3>Không tìm thấy sách phù hợp</h3>
           <p>Thử từ khoá khác hoặc chọn một danh mục khác.</p>
+          <!-- Nut thao tac: .btn -->
           <button class="btn btn--ghost state__btn" type="button" @click="resetFilters">
             Xoá bộ lọc
           </button>
         </div>
 
+        <!-- Khoi bo cuc: .book-grid -->
         <div v-else class="book-grid">
+          <!-- Component: BookCard -->
           <BookCard
             v-for="book in filteredBooks"
             :key="book.MaSach"
@@ -168,10 +198,12 @@ onMounted(loadData);
           />
         </div>
 
+        <!-- Khu vuc noi dung: .page-section -->
         <section class="page-section"></section>
       </div>
     </main>
 
+    <!-- Component: SiteFooter -->
     <SiteFooter />
   </div>
 </template>

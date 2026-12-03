@@ -1,5 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+// Import cac thu vien, component va dich vu ma component su dung.
+import { computed, ref, watch } from 'vue'
+import { resolveMediaUrl } from '../utils/media.js'
 
 const props = defineProps({
   book: {
@@ -11,6 +13,7 @@ const props = defineProps({
 const localCovers = ['/covers/ChoMotVeTuoiTho.jpg', '/covers/NhapMonKHMT.jpg']
 
 // Chuẩn hóa chuỗi tên sách để so khớp với ảnh bìa có sẵn.
+// Ham xu ly nghiep vu, tuong tac nguoi dung va luong du lieu cua component.
 function normalize(text) {
   return String(text || '')
     .normalize('NFD')
@@ -19,12 +22,13 @@ function normalize(text) {
 }
 
 // Chọn ảnh bìa từ liên kết sách hoặc ánh xạ theo tên tiêu đề.
-const image = computed(() => {
-  const value = props.book?.HinhAnh
+// Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
+const imageFailed = ref(false)
 
-  if (value && /^(https?:)?\/\//i.test(value)) {
-    return value
-  }
+const image = computed(() => {
+  const stored = resolveMediaUrl(props.book?.HinhAnh)
+
+  if (stored) return stored
 
   const title = normalize(props.book?.TenSach)
 
@@ -34,6 +38,12 @@ const image = computed(() => {
   }
 
   return null
+})
+
+const visibleImage = computed(() => (imageFailed.value ? null : image.value))
+
+watch(image, () => {
+  imageFailed.value = false
 })
 
 // Tạo màu nền ổn định cho sách không có ảnh bìa.
@@ -53,15 +63,17 @@ const isOut = computed(() => Number(props.book?.SoQuyenConLai) === 0)
 </script>
 
 <template>
+  <!-- Khoi bo cuc -->
   <div
     class="book-cover"
-    :class="image ? 'book-cover--photo' : `book-cover--tone-${tone}`"
+    :class="visibleImage ? 'book-cover--photo' : `book-cover--tone-${tone}`"
   >
     <img
-      v-if="image"
-      :src="image"
+      v-if="visibleImage"
+      :src="visibleImage"
       :alt="`Bìa sách ${book.TenSach}`"
       loading="lazy"
+      @error="imageFailed = true"
     />
 
     <template v-else>

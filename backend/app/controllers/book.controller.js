@@ -123,6 +123,72 @@ exports.delete = async (req, res, next) => {
   }
 };
 
+// Hàm readerFindAll (không trả về giá sách).
+exports.readerFindAll = async (req, res, next) => {
+  try {
+    const bookService = new BookService(MongoDB.client);
+    const result = await bookService.findAllForReader(req.query.MaTheLoai);
+
+    return res.send(result);
+  } catch (error) {
+    if (error.message === "Mã thể loại không hợp lệ.") {
+      return next(new ApiError(400, error.message));
+    }
+
+    console.error("Find reader books error:", error);
+    return next(new ApiError(500, "Lỗi khi lấy danh sách sách."));
+  }
+};
+
+// Hàm readerFindFeatured (sách nổi bật theo lượt mượn, không trả về giá sách).
+exports.readerFindFeatured = async (req, res, next) => {
+  try {
+    const bookService = new BookService(MongoDB.client);
+    const result = await bookService.findAllFeaturedForReader(req.query.limit);
+
+    return res.send(result);
+  } catch (error) {
+    console.error("Find featured books error:", error);
+    return next(new ApiError(500, "Lỗi khi lấy danh sách sách nổi bật."));
+  }
+};
+
+// Hàm readerFindOne (không trả về giá sách).
+exports.readerFindOne = async (req, res, next) => {
+  try {
+    const bookService = new BookService(MongoDB.client);
+    const result = await bookService.findByIdForReader(req.params.id);
+
+    if (!result) {
+      return next(new ApiError(404, "Không tìm thấy sách."));
+    }
+
+    return res.send(result);
+  } catch (error) {
+    console.error("Find reader book error:", error);
+    return next(new ApiError(500, "Lỗi khi tìm sách."));
+  }
+};
+
+// Hàm readerFindByTitle (không trả về giá sách).
+exports.readerFindByTitle = async (req, res, next) => {
+  try {
+    const { TenSach } = req.query;
+
+    if (!TenSach) {
+      return next(new ApiError(400, "Vui lòng nhập tên sách cần tìm."));
+    }
+
+    const bookService = new BookService(MongoDB.client);
+    const result = await bookService.findByTitleForReader(TenSach);
+
+    return res.send(result);
+  } catch (error) {
+    console.error("Find reader book by title error:", error);
+    return next(new ApiError(500, "Lỗi khi tìm kiếm sách."));
+  }
+};
+
 // Hàm findWithDetails.
 exports.findWithDetails = async (req, res, next) => {
   try {
@@ -133,5 +199,51 @@ exports.findWithDetails = async (req, res, next) => {
   } catch (error) {
     console.error("Find book details error:", error);
     return next(new ApiError(500, "Lỗi khi lấy thông tin chi tiết sách."));
+  }
+};
+
+// Hàm updateStock (cập nhật số lượng sách).
+exports.updateStock = async (req, res, next) => {
+  try {
+    const bookService = new BookService(MongoDB.client);
+    const result = await bookService.updateStock(req.params.id, req.body);
+
+    if (!result) {
+      return next(new ApiError(404, "Không tìm thấy sách để cập nhật."));
+    }
+
+    return res.send({
+      message: "Cập nhật số lượng sách thành công.",
+      data: result,
+    });
+  } catch (error) {
+    console.error("Update book stock error:", error);
+    return next(new ApiError(400, error.message || "Lỗi khi cập nhật số lượng sách."));
+  }
+};
+
+// Hàm updateStatus (cập nhật tình trạng sách).
+exports.updateStatus = async (req, res, next) => {
+  try {
+    const { TinhTrang } = req.body;
+
+    if (!TinhTrang) {
+      return next(new ApiError(400, "Tình trạng sách là bắt buộc."));
+    }
+
+    const bookService = new BookService(MongoDB.client);
+    const result = await bookService.updateStatus(req.params.id, TinhTrang);
+
+    if (!result) {
+      return next(new ApiError(404, "Không tìm thấy sách để cập nhật."));
+    }
+
+    return res.send({
+      message: "Cập nhật tình trạng sách thành công.",
+      data: result,
+    });
+  } catch (error) {
+    console.error("Update book status error:", error);
+    return next(new ApiError(500, "Lỗi khi cập nhật tình trạng sách."));
   }
 };

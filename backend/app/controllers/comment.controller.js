@@ -5,7 +5,9 @@ const MongoDB = require("../utils/mongodb.util");
 // Hàm create.
 exports.create = async (req, res, next) => {
   try {
-    const { MaDocGia, MaSach, SoSao, NhanXet } = req.body;
+    const { MaSach, SoSao, NhanXet } = req.body;
+    const MaDocGia =
+      req.user?.accountType === "docgia" ? req.user.id : req.body.MaDocGia;
 
     if (!MaDocGia || !MaSach) {
       return next(new ApiError(400, "Mã độc giả và mã sách là bắt buộc."));

@@ -6,7 +6,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: 6px;
-  background: #f2f2f2;
+  background: var(--paper-soft);
 }
 
 .book-cover--photo img {
@@ -16,24 +16,24 @@
 }
 
 .book-cover--tone-0 {
-  background: #0b0b0c;
+  background: #1a1b13;
   color: #ffffff;
 }
 
 .book-cover--tone-1 {
-  background: #f4f4f4;
-  color: #0b0b0c;
-  border: 1px solid #d6d6d6;
+  background: var(--brown-soft);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
 }
 
 .book-cover--tone-2 {
-  background: #56565c;
+  background: var(--navy);
   color: #ffffff;
 }
 
 .book-cover--tone-3 {
-  background: #e4e4e4;
-  color: #0b0b0c;
+  background: var(--stone);
+  color: var(--ink);
 }
 
 .book-cover__brand,
@@ -82,7 +82,7 @@
   z-index: 2;
   padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(11, 11, 12, 0.82);
+  background: rgba(26, 27, 19, 0.82);
   color: #fff;
   font-size: 9px;
   font-weight: 600;
