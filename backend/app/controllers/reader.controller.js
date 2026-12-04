@@ -250,39 +250,3 @@ exports.setStatus = async (req, res, next) => {
     return next(new ApiError(500, "Lỗi khi cập nhật trạng thái độc giả"));
   }
 };
-
-// Hàm changePassword.
-exports.changePassword = async (req, res, next) => {
-  const { MatKhauCu, MatKhauMoi } = req.body;
-
-  if (!MatKhauCu || !MatKhauMoi) {
-    return next(new ApiError(400, "Vui lòng nhập mật khẩu cũ và mật khẩu mới"));
-  }
-
-  if (String(MatKhauMoi).length < 6) {
-    return next(new ApiError(400, "Mật khẩu mới phải có ít nhất 6 ký tự"));
-  }
-
-  try {
-    const readerService = new ReaderService(MongoDB.client);
-    const reader = await readerService.findById(req.id);
-
-    if (!reader) {
-      return next(new ApiError(404, "Không tìm thấy độc giả"));
-    }
-
-    const isMatch = await bcrypt.compare(MatKhauCu, reader.MatKhau || "");
-
-    if (!isMatch) {
-      return next(new ApiError(400, "Mật khẩu cũ không chính xác"));
-    }
-
-    const hashedPassword = await bcrypt.hash(MatKhauMoi, 10);
-    await readerService.changePassword(req.id, hashedPassword);
-
-    return res.send({ message: "Đổi mật khẩu thành công" });
-  } catch (error) {
-    console.error("Change reader password error:", error);
-    return next(new ApiError(500, "Lỗi khi đổi mật khẩu"));
-  }
-};

@@ -1,6 +1,6 @@
 const express = require("express");
 const verifyToken = require("../middlewares/verifyToken");
-const verifyEmployee = require("../middlewares/verifyEmployee");
+const verifyAdmin = require("../middlewares/verifyAdmin");
 const commentController = require("../controllers/comment.controller");
 
 const router = express.Router();
@@ -15,6 +15,6 @@ router.post("/", verifyToken, commentController.create);
 
 router.get("/:id", commentController.findOne);
 router.put("/:id", verifyToken, commentController.update);
-router.delete("/:id", verifyToken, verifyEmployee, commentController.delete);
+router.delete("/:id", verifyToken, verifyAdmin, commentController.delete);
 
 module.exports = router;

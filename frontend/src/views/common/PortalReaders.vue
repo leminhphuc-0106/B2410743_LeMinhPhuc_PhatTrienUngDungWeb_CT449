@@ -4,10 +4,12 @@ import { computed, onMounted, ref } from "vue";
 import PortalPageHeader from "../../components/common/PortalPageHeader.vue";
 import PortalPanel from "../../components/common/PortalPanel.vue";
 import PortalTable from "../../components/common/PortalTable.vue";
+import { useAuth } from "../../composables/useAuth";
 import { readerApi } from "../../services/api.service.js";
 import { formatDate, initials, readerName } from "../../utils/format";
 
 // Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
+const { isAdmin } = useAuth();
 const rows = ref([]);
 const loading = ref(true);
 const error = ref("");
@@ -15,14 +17,16 @@ const notice = ref("");
 const query = ref("");
 
 // Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
-const columns = [
+const columns = computed(() => [
   { key: "reader", label: "Độc giả" },
   { key: "email", label: "Email" },
   { key: "phone", label: "Điện thoại" },
   { key: "gender", label: "Giới tính", width: "110px" },
   { key: "status", label: "Trạng thái", width: "120px" },
-  { key: "actions", label: "Thao tác", align: "right", width: "140px" },
-];
+  ...(isAdmin.value
+    ? [{ key: "actions", label: "Thao tác", align: "right", width: "140px" }]
+    : []),
+]);
 
 const filtered = computed(() => {
   const keyword = query.value.trim().toLowerCase();
@@ -56,6 +60,8 @@ function isLocked(row) {
 }
 
 async function toggleStatus(row) {
+  if (!isAdmin.value) return;
+
   const nextStatus = isLocked(row) ? "HoatDong" : "BiKhoa";
   const label = nextStatus === "BiKhoa" ? "khóa" : "mở khóa";
 

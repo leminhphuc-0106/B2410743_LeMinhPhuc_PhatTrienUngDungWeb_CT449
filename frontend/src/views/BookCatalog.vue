@@ -6,11 +6,9 @@ import SiteHeader from "../components/SiteHeader.vue";
 import SiteFooter from "../components/SiteFooter.vue";
 import PageHeader from "../components/PageHeader.vue";
 import BookCard from "../components/BookCard.vue";
-import { bookApi, categoryApi, readerBookApi } from "../services/api.service.js";
-import { useAuth } from "../composables/useAuth";
+import { categoryApi, readerBookApi } from "../services/api.service.js";
 
 const router = useRouter();
-const { isStaff } = useAuth();
 
 // Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
 const books = ref([]);
@@ -55,7 +53,7 @@ async function loadData() {
 
   try {
     const [bookResponse, categoryResponse] = await Promise.all([
-      isStaff.value ? bookApi.findAll() : readerBookApi.findAll(),
+      readerBookApi.findAll(),
       categoryApi.findAll(),
     ]);
 

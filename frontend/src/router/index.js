@@ -14,10 +14,14 @@ import PortalLookup from '../views/common/PortalLookup.vue'
 import PortalReviews from '../views/common/PortalReviews.vue'
 import PortalBorrows from '../views/common/PortalBorrows.vue'
 import PortalFines from '../views/common/PortalFines.vue'
+import PortalProfile from '../views/common/PortalProfile.vue'
 import AdminStaff from '../views/admin/AdminStaff.vue'
 import { getCurrentUser, isAuthenticated } from '../services/auth.service.js'
-
-const ADMIN_ROLES = ['admin', 'staff']
+import {
+  isPortalRole,
+  landingPath,
+  portalBasePath,
+} from '../utils/roles.js'
 
 // Các trang dùng chung cho cả cổng quản trị và cổng nhân viên.
 // Mỗi cổng sẽ được gắn một tiền tố đường dẫn riêng: /admin hoặc /staff.
@@ -76,14 +80,20 @@ const PORTAL_PAGES = [
     component: PortalFines,
     title: 'Quản lý phiếu phạt',
   },
+  {
+    segment: 'profile',
+    key: 'profile',
+    component: PortalProfile,
+    title: 'Hồ sơ cá nhân',
+  },
 ]
 
 // Xây dựng cây route cho một cổng (admin hoặc staff) với tiền tố riêng.
-function buildPortalRoute(prefix, portal, extraPages = []) {
+function buildPortalRoute(prefix, extraPages = []) {
   return {
     path: `/${prefix}`,
     component: PortalLayout,
-    meta: { requiresStaff: true, portal },
+    meta: { requiresStaff: true, portal: prefix },
     children: [
       {
         path: '',
@@ -122,16 +132,21 @@ const routes = [
     meta: { title: 'Chi tiết sách' },
   },
   {
-    path: '/profile',
-    name: 'profile',
-    component: UserProfile,
-    meta: { requiresAuth: true, title: 'Hồ sơ cá nhân' },
-  },
-  {
     path: '/borrowed',
     name: 'borrowed',
     component: BorrowedBooks,
     meta: { requiresAuth: true, title: 'Sách đã mượn' },
+  },
+  {
+    path: '/reader/profile',
+    name: 'reader-profile',
+    component: UserProfile,
+    meta: { requiresAuth: true, title: 'Hồ sơ cá nhân' },
+  },
+  {
+    // Tương thích với đường dẫn cũ, độc giả dùng hồ sơ riêng.
+    path: '/profile',
+    redirect: '/reader/profile',
   },
   {
     path: '/login',
@@ -153,7 +168,7 @@ const routes = [
     component: RegisterView,
     meta: { guestOnly: true, title: 'Đăng ký độc giả' },
   },
-  buildPortalRoute('admin', 'admin', [
+  buildPortalRoute('admin', [
     {
       segment: 'staff',
       key: 'staff',
@@ -162,7 +177,7 @@ const routes = [
       requiresAdmin: true,
     },
   ]),
-  buildPortalRoute('staff', 'staff'),
+  buildPortalRoute('staff'),
   {
     path: '/:pathMatch(.*)*',
     redirect: '/',
@@ -181,33 +196,25 @@ const router = createRouter({
   },
 })
 
-// Trang tổng quan tương ứng với từng vai trò.
-function landingFor(role) {
-  return role === 'admin' ? 'admin-dashboard' : 'staff-dashboard'
-}
-
 router.beforeEach((to) => {
   document.title = `${to.meta.title || 'Thư viện'} · Thư Viện Số`
 
   const user = getCurrentUser()
   const authenticated = isAuthenticated() && Boolean(user)
+  const role = user?.role || ''
 
+  // Khu vực quản trị: chỉ admin/staff và đúng cổng của mình.
   if (to.meta.requiresStaff) {
     if (!authenticated) {
       return { name: 'login', query: { redirect: to.fullPath } }
     }
 
-    if (!ADMIN_ROLES.includes(user.role)) {
-      return { name: 'home' }
+    if (!isPortalRole(role)) {
+      return { path: '/' }
     }
 
-    // Tách biệt đường dẫn: admin chỉ vào /admin, nhân viên chỉ vào /staff.
-    if (to.meta.portal === 'admin' && user.role !== 'admin') {
-      return { name: 'staff-dashboard' }
-    }
-
-    if (to.meta.portal === 'staff' && user.role === 'admin') {
-      return { name: 'admin-dashboard' }
+    if (to.meta.portal !== role) {
+      return { path: landingPath(role) }
     }
   }
 
@@ -216,8 +223,8 @@ router.beforeEach((to) => {
       return { name: 'login', query: { redirect: to.fullPath } }
     }
 
-    if (user.role !== 'admin') {
-      return { name: landingFor(user.role) }
+    if (role !== 'admin') {
+      return { path: landingPath(role) }
     }
   }
 
@@ -229,9 +236,18 @@ router.beforeEach((to) => {
   }
 
   if (to.meta.guestOnly && authenticated) {
-    return ADMIN_ROLES.includes(user.role)
-      ? { name: landingFor(user.role) }
-      : { name: 'home' }
+    return { path: landingPath(role) }
+  }
+
+  // Admin/staff chỉ được di chuyển trong cổng của mình
+  // (dashboard, các trang nghiệp vụ và hồ sơ cá nhân).
+  if (authenticated && isPortalRole(role)) {
+    const base = portalBasePath(role)
+    const inOwnPortal = to.path === base || to.path.startsWith(`${base}/`)
+
+    if (!inOwnPortal) {
+      return { path: landingPath(role) }
+    }
   }
 
   return true

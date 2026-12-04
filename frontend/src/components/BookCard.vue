@@ -19,7 +19,7 @@ function formatPrice(value) {
   const price = Number(value)
   return Number.isFinite(price) && price > 0
     ? `${currency.format(price)}₫`
-    : 'Miễn phí'
+    : ''
 }
 </script>
 
@@ -44,7 +44,7 @@ function formatPrice(value) {
       <p class="book-card__author">{{ book.TenTG || 'Đang cập nhật' }}</p>
       <!-- Khoi bo cuc: .book-card__foot -->
       <div class="book-card__foot">
-        <span>{{ formatPrice(book.DonGia) }}</span>
+        <span v-if="formatPrice(book.DonGia)">{{ formatPrice(book.DonGia) }}</span>
         <span class="book-card__stock">
           Còn {{ Number(book.SoQuyenConLai) || 0 }}
         </span>

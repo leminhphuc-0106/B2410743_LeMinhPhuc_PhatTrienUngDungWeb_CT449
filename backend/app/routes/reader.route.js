@@ -14,9 +14,6 @@ router.post("/login", readerController.login);
 // Lấy thông tin độc giả đang đăng nhập
 router.get("/profile", verifyToken, readerController.getProfile);
 
-// Đổi mật khẩu của chính mình
-router.put("/change-password", verifyToken, readerController.changePassword);
-
 // Lấy danh sách độc giả
 router.get("/", verifyToken, verifyEmployee, readerController.getAll);
 

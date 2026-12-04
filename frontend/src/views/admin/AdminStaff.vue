@@ -18,7 +18,6 @@ const query = ref("");
 const { isAdmin } = useAuth();
 
 const showForm = ref(false);
-const editingId = ref(null);
 const submitting = ref(false);
 const formError = ref("");
 const formSuccess = ref("");
@@ -40,7 +39,7 @@ const columns = [
   { key: "role", label: "Chức vụ", width: "140px" },
   { key: "phone", label: "Điện thoại" },
   { key: "status", label: "Trạng thái", width: "120px" },
-  { key: "actions", label: "Thao tác", align: "right", width: "260px" },
+  { key: "actions", label: "Thao tác", align: "right", width: "130px" },
 ];
 
 const filtered = computed(() => {
@@ -77,22 +76,7 @@ async function loadData() {
 function openCreate() {
   formError.value = "";
   formSuccess.value = "";
-  editingId.value = null;
   Object.assign(form, blankForm);
-  showForm.value = true;
-}
-
-function openEdit(row) {
-  formError.value = "";
-  formSuccess.value = "";
-  editingId.value = row.MSNV;
-  Object.assign(form, blankForm, {
-    HoTenNV: row.HoTenNV || "",
-    Email: row.Email || "",
-    ChucVu: row.ChucVu || "staff",
-    SoDienThoai: row.SoDienThoai || "",
-    Diachi: row.Diachi || "",
-  });
   showForm.value = true;
 }
 
@@ -105,9 +89,7 @@ function closeCreate() {
 async function submitCreate() {
   formError.value = "";
 
-  const editing = Boolean(editingId.value);
-
-  if (!form.HoTenNV.trim() || !form.Email.trim() || (!editing && !form.Password)) {
+  if (!form.HoTenNV.trim() || !form.Email.trim() || !form.Password) {
     formError.value = "Vui lòng nhập họ tên, email và mật khẩu.";
     return;
   }
@@ -118,25 +100,16 @@ async function submitCreate() {
     const payload = {
       HoTenNV: form.HoTenNV.trim(),
       Email: form.Email.trim(),
+      Password: form.Password,
       ChucVu: form.ChucVu,
       SoDienThoai: form.SoDienThoai.trim(),
       Diachi: form.Diachi.trim(),
     };
 
-    if (form.Password) {
-      payload.Password = form.Password;
-    }
-
-    if (editing) {
-      await staffApi.update(editingId.value, payload);
-    } else {
-      await staffApi.create(payload);
-    }
+    await staffApi.create(payload);
 
     showForm.value = false;
-    formSuccess.value = editing
-      ? "Cập nhật nhân viên thành công."
-      : "Tạo tài khoản nhân viên thành công.";
+    formSuccess.value = "Tạo tài khoản thành công.";
     await loadData();
   } catch (err) {
     formError.value = err.message;
@@ -150,6 +123,8 @@ function isLocked(row) {
 }
 
 async function toggleStatus(row) {
+  if (row.ChucVu !== "staff") return;
+
   const nextStatus = isLocked(row) ? "HoatDong" : "BiKhoa";
   const label = nextStatus === "BiKhoa" ? "khóa" : "mở khóa";
 
@@ -162,28 +137,6 @@ async function toggleStatus(row) {
   try {
     await staffApi.setStatus(row.MSNV, { TrangThai: nextStatus });
     formSuccess.value = `Đã ${label} tài khoản ${row.HoTenNV}.`;
-    await loadData();
-  } catch (err) {
-    error.value = err.message;
-  }
-}
-
-async function changeRole(row) {
-  const nextRole = row.ChucVu === "admin" ? "staff" : "admin";
-
-  if (
-    !window.confirm(
-      `Đổi chức vụ của ${row.HoTenNV} thành ${nextRole === "admin" ? "Quản trị viên" : "Nhân viên"}?`
-    )
-  ) {
-    return;
-  }
-
-  error.value = "";
-
-  try {
-    await staffApi.setRole(row.MSNV, { ChucVu: nextRole });
-    formSuccess.value = "Cập nhật quyền nhân viên thành công.";
     await loadData();
   } catch (err) {
     error.value = err.message;
@@ -304,17 +257,15 @@ onMounted(loadData);
           <!-- Khoi bo cuc -->
           <div style="display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap;">
             <!-- Nut thao tac: .btn -->
-            <button class="btn btn--ghost btn--sm" type="button" @click="openEdit(row)">
-              Sửa
-            </button>
-            <!-- Nut thao tac: .btn -->
-            <button class="btn btn--ghost btn--sm" type="button" @click="toggleStatus(row)">
+            <button
+              v-if="row.ChucVu === 'staff'"
+              class="btn btn--ghost btn--sm"
+              type="button"
+              @click="toggleStatus(row)"
+            >
               {{ isLocked(row) ? "Mở khóa" : "Khóa" }}
             </button>
-            <!-- Nut thao tac: .btn -->
-            <button class="btn btn--ghost btn--sm" type="button" @click="changeRole(row)">
-              Đổi quyền
-            </button>
+            <span v-else class="admin-cell-muted">—</span>
           </div>
         </template>
       </PortalTable>
@@ -323,8 +274,8 @@ onMounted(loadData);
     <!-- Component: PortalModal -->
     <PortalModal
       v-if="showForm"
-      :title="editingId ? 'Cập nhật nhân viên' : 'Thêm nhân viên mới'"
-      :description="editingId ? 'Cập nhật thông tin tài khoản nhân viên thư viện.' : 'Tạo tài khoản nhân viên thư viện. Chỉ quản trị viên mới thực hiện được thao tác này.'"
+      title="Tạo tài khoản nhân viên"
+      description="Tạo tài khoản nhân viên hoặc quản trị viên."
       @close="closeCreate"
     >
       <!-- Bieu mau nhap lieu: .admin-form -->
@@ -340,7 +291,7 @@ onMounted(loadData);
           <!-- Truong du lieu: .field -->
           <label class="field admin-form__full">
             <span class="field__label">
-              Họ tên nhân viên <span class="admin-form__required">*</span>
+              Họ tên <span class="admin-form__required">*</span>
             </span>
             <input
               v-model="form.HoTenNV"
@@ -369,14 +320,14 @@ onMounted(loadData);
           <label class="field">
             <span class="field__label">
               Mật khẩu
-              <span v-if="!editingId" class="admin-form__required">*</span>
+              <span class="admin-form__required">*</span>
             </span>
             <input
               v-model="form.Password"
               class="field__input"
               type="password"
-              :placeholder="editingId ? 'Để trống nếu không đổi' : 'Tối thiểu 6 ký tự'"
-              :required="!editingId"
+              placeholder="Tối thiểu 6 ký tự"
+              required
             />
           </label>
 
@@ -431,7 +382,7 @@ onMounted(loadData);
           @click="submitCreate"
         >
           <span v-if="submitting" class="btn__spinner" aria-hidden="true"></span>
-          {{ submitting ? "Đang lưu..." : "Thêm nhân viên" }}
+          {{ submitting ? "Đang lưu..." : "Tạo tài khoản" }}
         </button>
       </template>
     </PortalModal>

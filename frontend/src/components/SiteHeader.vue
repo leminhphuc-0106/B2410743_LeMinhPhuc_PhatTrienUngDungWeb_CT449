@@ -6,7 +6,7 @@ import { useAuth } from "../composables/useAuth";
 import UserMenu from "./UserMenu.vue";
 
 const route = useRoute();
-const { user, isAuthenticated, isStaff } = useAuth();
+const { user, isAuthenticated } = useAuth();
 
 // Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
 const menuOpen = ref(false);
@@ -33,10 +33,7 @@ watch(
       <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
       <RouterLink class="brand" to="/">
         <span class="brand__mark">T</span>
-        <span class="brand__text">
-          Thư Viện Số
-          <span>Library System</span>
-        </span>
+        <span class="brand__text">Thư viện tri thức</span>
       </RouterLink>
 
       <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
@@ -58,17 +55,18 @@ watch(
           <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
           <RouterLink
             class="nav__link"
-            :class="{ 'is-active': isCatalog }"
-            to="/books"
+            :class="{ 'is-active': isHome }"
+            to="/"
           >
-            Sách
+            Trang chủ
           </RouterLink>
           <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
           <RouterLink
             class="nav__link"
-            :to="{ path: '/', hash: '#categories' }"
+            :class="{ 'is-active': isCatalog }"
+            to="/books"
           >
-            Danh mục
+            Sách
           </RouterLink>
           <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
           <!-- <RouterLink
@@ -79,7 +77,7 @@ watch(
           </RouterLink> -->
           <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
           <RouterLink
-            v-if="isAuthenticated && !isStaff"
+            v-if="isAuthenticated"
             class="nav__link"
             :class="{ 'is-active': isBorrowed }"
             to="/borrowed"

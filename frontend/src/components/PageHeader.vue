@@ -20,9 +20,7 @@ defineProps({
   <header class="page-header">
     <!-- Khoi bo cuc -->
     <div>
-      <span v-if="eyebrow" class="kicker">{{ eyebrow }}</span>
       <h1>{{ title }}</h1>
-      <p v-if="description">{{ description }}</p>
     </div>
     <!-- Khoi bo cuc: .page-header__actions -->
     <div v-if="$slots.actions" class="page-header__actions">

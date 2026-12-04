@@ -17,11 +17,13 @@ export function normalizeSession(session) {
   if (!session) return null;
 
   const account = session.account || {};
-  const isStaff =
-    session.role === "staff" ||
-    session.role === "admin" ||
-    Boolean(account.HoTenNV);
-  const role = session.role || (isStaff ? "staff" : "reader");
+  const role =
+    account.ChucVu === "admin" || session.role === "admin"
+      ? "admin"
+      : session.role === "staff" || Boolean(account.HoTenNV)
+        ? "staff"
+        : "reader";
+  const isStaff = role === "staff" || role === "admin";
   const name =
     account.HoTenNV ||
     [account.HoLot, account.Ten].filter(Boolean).join(" ") ||

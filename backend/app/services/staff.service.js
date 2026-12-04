@@ -60,32 +60,14 @@ class StaffService {
     }).toArray();
   }
 
-// Hàm update.
-  async update(id, payload) {
+  async updatePhone(id, SoDienThoai) {
     if (!ObjectId.isValid(id)) return null;
-
-    const update = this.extractStaffData(payload);
-
-    delete update.Password;
-
-    if (Object.keys(update).length === 0) {
-      return await this.findById(id);
-    }
 
     return await this.Staff.findOneAndUpdate(
       { MSNV: new ObjectId(id) },
-      { $set: update },
+      { $set: { SoDienThoai } },
       { returnDocument: "after" }
     );
-  }
-
-// Hàm delete.
-  async delete(id) {
-    if (!ObjectId.isValid(id)) return null;
-
-    return await this.Staff.findOneAndDelete({
-      MSNV: new ObjectId(id),
-    });
   }
 
 // Hàm findAll.
@@ -98,30 +80,8 @@ class StaffService {
     if (!ObjectId.isValid(id)) return null;
 
     return await this.Staff.findOneAndUpdate(
-      { MSNV: new ObjectId(id) },
+      { MSNV: new ObjectId(id), ChucVu: "staff" },
       { $set: { TrangThai } },
-      { returnDocument: "after" }
-    );
-  }
-
-// Hàm changePassword (cập nhật mật khẩu đã băm).
-  async changePassword(id, hashedPassword) {
-    if (!ObjectId.isValid(id)) return null;
-
-    return await this.Staff.findOneAndUpdate(
-      { MSNV: new ObjectId(id) },
-      { $set: { Password: hashedPassword } },
-      { returnDocument: "after" }
-    );
-  }
-
-// Hàm setRole (phân quyền nhân viên).
-  async setRole(id, ChucVu) {
-    if (!ObjectId.isValid(id)) return null;
-
-    return await this.Staff.findOneAndUpdate(
-      { MSNV: new ObjectId(id) },
-      { $set: { ChucVu } },
       { returnDocument: "after" }
     );
   }

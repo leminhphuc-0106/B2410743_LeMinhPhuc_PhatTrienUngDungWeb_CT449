@@ -1,15 +1,10 @@
 <script setup>
 // Import cac thu vien, component va dich vu ma component su dung.
-import { computed, onMounted, reactive, ref } from "vue";
-import PortalModal from "../../components/common/PortalModal.vue";
+import { computed, onMounted, ref } from "vue";
 import PortalPageHeader from "../../components/common/PortalPageHeader.vue";
 import PortalPanel from "../../components/common/PortalPanel.vue";
 import PortalTable from "../../components/common/PortalTable.vue";
-import {
-  bookApi,
-  borrowApi,
-  readerApi,
-} from "../../services/api.service.js";
+import { borrowApi } from "../../services/api.service.js";
 import {
   borrowStatus,
   borrowStatusLabel,
@@ -25,13 +20,6 @@ const error = ref("");
 const notice = ref("");
 const query = ref("");
 const actionLoading = ref(null);
-
-const showForm = ref(false);
-const submitting = ref(false);
-const formError = ref("");
-const readers = ref([]);
-const books = ref([]);
-const form = reactive({ MaDocGia: "", MaSach: "", NgayHenTra: "" });
 
 // Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
 const columns = [
@@ -138,57 +126,6 @@ function returnBook(row) {
   runAction(row, () => borrowApi.returnBook(row.MaTheoDoi));
 }
 
-async function openCreate() {
-  formError.value = "";
-  form.MaDocGia = "";
-  form.MaSach = "";
-  form.NgayHenTra = "";
-  showForm.value = true;
-
-  try {
-    const [readerList, bookList] = await Promise.all([
-      readerApi.findAll(),
-      bookApi.findAll(),
-    ]);
-    readers.value = Array.isArray(readerList.data) ? readerList.data : [];
-    books.value = Array.isArray(bookList.data) ? bookList.data : [];
-  } catch (err) {
-    formError.value = err.message;
-  }
-}
-
-function closeCreate() {
-  if (submitting.value) return;
-  showForm.value = false;
-}
-
-async function submitCreate() {
-  formError.value = "";
-
-  if (!form.MaDocGia || !form.MaSach) {
-    formError.value = "Vui lòng chọn độc giả và sách.";
-    return;
-  }
-
-  submitting.value = true;
-
-  try {
-    await borrowApi.create({
-      MaDocGia: form.MaDocGia,
-      MaSach: form.MaSach,
-      NgayHenTra: form.NgayHenTra || undefined,
-    });
-
-    showForm.value = false;
-    notice.value = "Lập phiếu mượn thành công.";
-    await loadData();
-  } catch (err) {
-    formError.value = err.message;
-  } finally {
-    submitting.value = false;
-  }
-}
-
 // Thiet lap vong doi hoac theo doi thay doi de dong bo du lieu va su kien.
 onMounted(loadData);
 </script>
@@ -203,11 +140,6 @@ onMounted(loadData);
       description="Toàn bộ phiếu mượn của độc giả cùng trạng thái trả sách thực tế."
     >
       <template #actions>
-        <!-- Nut thao tac: .btn -->
-        <button class="btn btn--primary" type="button" @click="openCreate">
-          <i class="bi bi-plus-lg" aria-hidden="true"></i>
-          Lập phiếu mượn
-        </button>
         <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
         <button
           class="btn btn--ghost"
@@ -350,74 +282,5 @@ onMounted(loadData);
         </template>
       </PortalTable>
     </PortalPanel>
-
-    <!-- Component: PortalModal -->
-    <PortalModal
-      v-if="showForm"
-      title="Lập phiếu mượn"
-      description="Tạo phiếu mượn trực tiếp cho độc giả tại quầy thư viện."
-      @close="closeCreate"
-    >
-      <!-- Bieu mau nhap lieu: .admin-form -->
-      <form class="admin-form" @submit.prevent="submitCreate">
-        <!-- Khoi bo cuc: .admin-alert -->
-        <div v-if="formError" class="admin-alert" role="alert">
-          <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
-          <span>{{ formError }}</span>
-        </div>
-
-        <!-- Khoi bo cuc: .admin-form__grid -->
-        <div class="admin-form__grid">
-          <!-- Truong du lieu: .field -->
-          <label class="field admin-form__full">
-            <span class="field__label">
-              Độc giả <span class="admin-form__required">*</span>
-            </span>
-            <select v-model="form.MaDocGia" class="field__input" required>
-              <option value="">Chọn độc giả</option>
-              <option v-for="r in readers" :key="r.MaDocGia" :value="r.MaDocGia">
-                {{ readerName(r) }} — {{ r.Email }}
-              </option>
-            </select>
-          </label>
-
-          <!-- Truong du lieu: .field -->
-          <label class="field admin-form__full">
-            <span class="field__label">
-              Sách <span class="admin-form__required">*</span>
-            </span>
-            <select v-model="form.MaSach" class="field__input" required>
-              <option value="">Chọn sách</option>
-              <option v-for="b in books" :key="b.MaSach" :value="b.MaSach">
-                {{ b.TenSach }} (còn {{ b.SoQuyenConLai ?? 0 }})
-              </option>
-            </select>
-          </label>
-
-          <!-- Truong du lieu: .field -->
-          <label class="field">
-            <span class="field__label">Hạn trả</span>
-            <input v-model="form.NgayHenTra" class="field__input" type="date" />
-          </label>
-        </div>
-      </form>
-
-      <template #footer>
-        <!-- Nut thao tac: .btn -->
-        <button class="btn btn--ghost" type="button" :disabled="submitting" @click="closeCreate">
-          Hủy
-        </button>
-        <!-- Nut thao tac -->
-        <button
-          class="btn btn--primary"
-          type="button"
-          :disabled="submitting"
-          @click="submitCreate"
-        >
-          <span v-if="submitting" class="btn__spinner" aria-hidden="true"></span>
-          {{ submitting ? "Đang lưu..." : "Lập phiếu" }}
-        </button>
-      </template>
-    </PortalModal>
   </div>
 </template>

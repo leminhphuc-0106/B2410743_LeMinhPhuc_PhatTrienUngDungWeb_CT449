@@ -10,10 +10,7 @@ import PortalTable from "../../components/common/PortalTable.vue";
 import { borrowApi, dashboardApi } from "../../services/api.service.js";
 import {
   borrowStatus,
-  formatDate,
   formatMoney,
-  initials,
-  readerName,
 } from "../../utils/format";
 
 // Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
@@ -25,7 +22,6 @@ const overview = ref({
   totalBooks: 0,
   totalBorrows: 0,
   totalFines: 0,
-  recentUsers: [],
   topBooks: [],
   borrowStatsLast7Days: [],
 });
@@ -42,21 +38,15 @@ const activity = ref({
   renewPending: 0,
 });
 
-const today = new Date().toLocaleDateString("vi-VN", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-});
-
 // Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
 const activeBorrows = computed(
   () => borrows.value.filter((item) => !item.NgayTra).length
 );
 
 const statusColors = {
-  returned: "#4a4d33",
-  borrowing: "#8b9a7d",
-  overdue: "#9c6b4f",
+  returned: "#1f9d63",
+  borrowing: "#eab308",
+  overdue: "#ef4444",
 };
 
 const statusLabels = {
@@ -120,12 +110,6 @@ function borrowedHeat(total) {
   if (ratio >= 0.33) return "mid";
   return "low";
 }
-
-const readerColumns = [
-  { key: "reader", label: "Độc giả" },
-  { key: "email", label: "Email" },
-  { key: "tag", label: "Trạng thái", align: "right", width: "110px" },
-];
 
 const bookColumns = [
   { key: "book", label: "Sách" },
@@ -198,7 +182,6 @@ onMounted(loadData);
     <PortalPageHeader
       eyebrow="Bảng điều khiển"
       title="Tổng quan thư viện"
-      :description="`Số liệu hoạt động thư viện ngày ${today}`"
     >
       <template #actions>
         <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
@@ -226,8 +209,6 @@ onMounted(loadData);
       <PortalStatCard
         label="Tổng độc giả"
         :value="overview.totalReaders"
-        note="Tài khoản độc giả"
-        note-icon="bi-person-check"
         icon="bi-people"
         :loading="loading"
       />
@@ -235,8 +216,6 @@ onMounted(loadData);
       <PortalStatCard
         label="Kho sách"
         :value="overview.totalBooks"
-        note="Đầu sách trong hệ thống"
-        note-icon="bi-bookshelf"
         icon="bi-book"
         :loading="loading"
       />
@@ -244,8 +223,6 @@ onMounted(loadData);
       <PortalStatCard
         label="Đang mượn"
         :value="activeBorrows"
-        note="Phiếu mượn chưa trả"
-        note-icon="bi-clock-history"
         icon="bi-arrow-left-right"
         :loading="loading"
       />
@@ -253,8 +230,6 @@ onMounted(loadData);
       <PortalStatCard
         label="Tổng tiền phạt"
         :value="formatMoney(overview.totalFines)"
-        note="Đã ghi nhận trên hệ thống"
-        note-icon="bi-receipt"
         icon="bi-cash-coin"
         :loading="loading"
       />
@@ -262,8 +237,6 @@ onMounted(loadData);
       <PortalStatCard
         label="Yêu cầu chờ duyệt"
         :value="activity.pending + activity.renewPending"
-        note="Mượn mới và gia hạn"
-        note-icon="bi-hourglass-split"
         icon="bi-inbox"
         :loading="loading"
       />
@@ -273,18 +246,14 @@ onMounted(loadData);
     <div class="admin-dashboard__charts">
       <!-- Component: PortalPanel -->
       <PortalPanel
-        title="Xu hướng mượn sách"
-        description="Số lượng phiếu mượn trong 7 ngày gần nhất"
+        title="Xu hướng mượn sách trong 7 ngày gần nhất"
       >
         <!-- Component: PortalBarChart -->
         <PortalBarChart :data="trendData" />
       </PortalPanel>
 
       <!-- Component: PortalPanel -->
-      <PortalPanel
-        title="Tỷ lệ trạng thái"
-        description="Phân bố phiếu mượn theo tình trạng"
-      >
+      <PortalPanel title="Tỷ lệ trạng thái">
         <!-- Component: PortalDonutChart -->
         <PortalDonutChart :data="statusData" />
       </PortalPanel>
@@ -293,47 +262,7 @@ onMounted(loadData);
     <!-- Khoi bo cuc: .admin-dashboard__lists -->
     <div class="admin-dashboard__lists">
       <!-- Component: PortalPanel -->
-      <PortalPanel
-        title="Độc giả mới đăng ký"
-        description="Năm tài khoản độc giả gần nhất"
-        flush
-      >
-        <!-- Component: PortalTable -->
-        <PortalTable
-          :columns="readerColumns"
-          :rows="overview.recentUsers"
-          row-key="MaDocGia"
-          :loading="loading"
-          empty-text="Chưa có độc giả mới."
-        >
-          <template #cell-reader="{ row }">
-            <!-- Khoi bo cuc: .admin-person -->
-            <div class="admin-person">
-              <span class="admin-avatar">{{ initials(readerName(row)) }}</span>
-              <!-- Khoi bo cuc: .admin-person__text -->
-              <div class="admin-person__text">
-                <strong>{{ readerName(row) }}</strong>
-                <span>Sinh ngày {{ formatDate(row.NgaySinh) }}</span>
-              </div>
-            </div>
-          </template>
-
-          <template #cell-email="{ row }">
-            <span class="admin-cell-muted">{{ row.Email || "—" }}</span>
-          </template>
-
-          <template #cell-tag>
-            <span class="admin-tag admin-tag--solid">Mới</span>
-          </template>
-        </PortalTable>
-      </PortalPanel>
-
-      <!-- Component: PortalPanel -->
-      <PortalPanel
-        title="Top sách được yêu thích"
-        description="Xếp hạng theo điểm đánh giá trung bình"
-        flush
-      >
+      <PortalPanel title="Top sách được yêu thích" flush>
         <!-- Component: PortalTable -->
         <PortalTable
           :columns="bookColumns"
@@ -363,11 +292,7 @@ onMounted(loadData);
       </PortalPanel>
 
       <!-- Component: PortalPanel -->
-      <PortalPanel
-        title="Sách mượn nhiều trong 7 ngày"
-        description="Xếp hạng theo số lượt mượn gần đây"
-        flush
-      >
+      <PortalPanel title="Sách mượn nhiều trong 7 ngày" flush>
         <!-- Component: PortalTable -->
         <PortalTable
           :columns="topBorrowedColumns"

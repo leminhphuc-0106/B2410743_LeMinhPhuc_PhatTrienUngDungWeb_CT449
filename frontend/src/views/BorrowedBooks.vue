@@ -8,7 +8,7 @@ import StatusPill from "../components/StatusPill.vue";
 import { useAuth } from "../composables/useAuth";
 import { borrowApi } from "../services/api.service.js";
 
-const { user, isStaff } = useAuth();
+const { user } = useAuth();
 
 // Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
 const borrows = ref([]);
@@ -28,13 +28,6 @@ const returnedCount = computed(
 // Ham xu ly nghiep vu, tuong tac nguoi dung va luong du lieu cua component.
 function formatDate(value) {
   return value ? new Date(value).toLocaleDateString("vi-VN") : "—";
-}
-
-function formatPrice(value) {
-  const price = Number(value);
-  return Number.isFinite(price) && price > 0
-    ? `${new Intl.NumberFormat("vi-VN").format(price)}₫`
-    : "—";
 }
 
 function status(item) {
@@ -96,10 +89,7 @@ async function loadData() {
   error.value = "";
 
   try {
-    const response = isStaff.value
-      ? await borrowApi.findAll()
-      : await borrowApi.findByReader(user.value?.id);
-
+    const response = await borrowApi.findByReader(user.value?.id);
     borrows.value = Array.isArray(response.data) ? response.data : [];
   } catch (err) {
     error.value = err.message;
@@ -125,7 +115,7 @@ onMounted(loadData);
         <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
         <PageHeader
           eyebrow="Tủ sách cá nhân"
-          :title="isStaff ? 'Phiếu mượn của thư viện' : 'Sách đã mượn'"
+          title="Sách đã mượn"
           description="Theo dõi các phiếu mượn, ngày nhận sách và trạng thái trả sách của bạn."
         >
           <template #actions>
@@ -151,7 +141,7 @@ onMounted(loadData);
         </div>
 
         <!-- Khoi bo cuc: .borrow-summary -->
-        <div class="borrow-summary">
+        <div class="borrow-summary borrow-summary--highlight">
           <!-- Khoi thong tin: .stat-card -->
           <article class="stat-card">
             <span>Tổng phiếu</span>
@@ -233,17 +223,12 @@ onMounted(loadData);
               <strong>{{ formatDate(item.NgayTra) }}</strong>
             </div>
 
-            <!-- <div class="borrow-card__meta">
-              <span>Giá sách</span>
-              <strong>{{ formatPrice(item.DonGia) }}</strong>
-            </div> -->
-
             <!-- Component: StatusPill -->
             <StatusPill :label="status(item).label" :tone="status(item).tone" />
 
             <!-- Nut thao tac -->
             <button
-              v-if="!isStaff && canRenew(item)"
+              v-if="canRenew(item)"
               class="btn btn--ghost"
               type="button"
               :disabled="actionId === item.MaTheoDoi"

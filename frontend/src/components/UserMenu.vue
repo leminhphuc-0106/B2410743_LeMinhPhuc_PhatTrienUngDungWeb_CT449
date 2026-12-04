@@ -3,6 +3,7 @@
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { clearSession } from "../services/auth.service";
+import { landingPath, profilePath } from "../utils/roles";
 
 const props = defineProps({
   user: {
@@ -21,10 +22,9 @@ const roleLabels = {
   reader: "Độc giả",
 };
 
-// Cổng quản trị dành riêng cho admin, nhân viên có cổng /staff riêng.
-const dashboardPath = computed(() =>
-  props.user.role === "admin" ? "/admin/dashboard" : "/staff/dashboard"
-);
+// Mỗi vai trò có cổng quản trị và hồ sơ cá nhân riêng.
+const dashboardPath = computed(() => landingPath(props.user.role));
+const accountPath = computed(() => profilePath(props.user.role));
 
 // Ham xu ly nghiep vu, tuong tac nguoi dung va luong du lieu cua component.
 function toggle() {
@@ -102,7 +102,7 @@ function logout() {
         </RouterLink>
 
         <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
-        <RouterLink class="user-menu__item" to="/profile" @click="close">
+        <RouterLink class="user-menu__item" :to="accountPath" @click="close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="8" r="3.4" />
             <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />

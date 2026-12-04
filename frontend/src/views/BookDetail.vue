@@ -7,10 +7,10 @@ import SiteFooter from "../components/SiteFooter.vue";
 import BookCover from "../components/BookCover.vue";
 import StatusPill from "../components/StatusPill.vue";
 import { useAuth } from "../composables/useAuth";
-import { bookApi, borrowApi, readerBookApi, reviewApi } from "../services/api.service.js";
+import { borrowApi, readerBookApi, reviewApi } from "../services/api.service.js";
 
 const route = useRoute();
-const { isAuthenticated, isStaff, user } = useAuth();
+const { isAuthenticated, user } = useAuth();
 
 // Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
 const book = ref(null);
@@ -69,7 +69,7 @@ async function loadData() {
 
   try {
     const [bookResponse, reviewResponse] = await Promise.allSettled([
-      isStaff.value ? bookApi.findOne(route.params.id) : readerBookApi.findOne(route.params.id),
+      readerBookApi.findOne(route.params.id),
       reviewApi.findByBook(route.params.id),
     ]);
 
@@ -242,7 +242,7 @@ onMounted(loadData);
                 </RouterLink>
                 <!-- Nut thao tac -->
                 <button
-                  v-else-if="!isStaff"
+                  v-else
                   class="btn btn--primary"
                   type="button"
                   :disabled="submittingBorrow || available < 1"
@@ -275,7 +275,7 @@ onMounted(loadData);
 
             <!-- Bieu mau nhap lieu -->
             <form
-              v-if="isAuthenticated && !isStaff"
+              v-if="isAuthenticated"
               class="review-form"
               @submit.prevent="submitReview"
             >

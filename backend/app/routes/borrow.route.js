@@ -16,8 +16,8 @@ router.get("/", borrowController.findAll);
 router.post("/request", verifyToken, borrowController.requestBorrow);
 router.put("/:id/renew", verifyToken, borrowController.requestRenew);
 
-// Nhân viên lập phiếu mượn trực tiếp
-router.post("/", verifyToken, verifyEmployee, borrowController.create);
+// Admin và nhân viên chỉ duyệt yêu cầu, không được tự lập phiếu mượn.
+// Phiếu mượn do độc giả tạo qua endpoint /request.
 
 router.get("/:id", borrowController.findOne);
 router.put("/:id", verifyToken, verifyEmployee, borrowController.update);

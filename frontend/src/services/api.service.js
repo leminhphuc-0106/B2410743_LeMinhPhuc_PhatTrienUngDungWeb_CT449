@@ -165,14 +165,14 @@ export const readerApi = {
   setStatus(id, payload) {
     return api.put(`/api/readers/${id}/status`, payload);
   },
-  changePassword(payload) {
-    return api.put("/api/readers/change-password", payload);
-  },
 };
 
 export const staffApi = {
   profile() {
     return api.get("/api/employees/profile");
+  },
+  updateProfile(payload) {
+    return api.put("/api/employees/profile", payload);
   },
   findAll() {
     return api.get("/api/employees");
@@ -180,17 +180,8 @@ export const staffApi = {
   create(payload) {
     return api.post("/api/employees/register", payload);
   },
-  update(id, payload) {
-    return api.put(`/api/employees/${id}`, payload);
-  },
   setStatus(id, payload) {
     return api.put(`/api/employees/${id}/status`, payload);
-  },
-  setRole(id, payload) {
-    return api.put(`/api/employees/${id}/role`, payload);
-  },
-  changePassword(payload) {
-    return api.put("/api/employees/change-password", payload);
   },
 };
 

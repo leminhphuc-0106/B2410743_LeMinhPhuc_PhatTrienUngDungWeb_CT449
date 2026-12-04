@@ -11,7 +11,7 @@ const props = defineProps({
 
 const SIZE = 140;
 const RADIUS = 54;
-const STROKE = 16;
+const STROKE = 18;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 // Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.

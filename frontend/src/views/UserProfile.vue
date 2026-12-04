@@ -1,6 +1,6 @@
 <script setup>
 // Import cac thu vien, component va dich vu ma component su dung.
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import SiteHeader from "../components/SiteHeader.vue";
 import SiteFooter from "../components/SiteFooter.vue";
@@ -11,13 +11,12 @@ import {
   fineApi,
   readerApi,
   reviewApi,
-  staffApi,
 } from "../services/api.service.js";
 import { clearSession, getSession } from "../services/auth.service";
 import { resolveMediaUrl } from "../utils/media.js";
 
 const router = useRouter();
-const { user, isStaff } = useAuth();
+const { user } = useAuth();
 
 // Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
 const profile = ref(null);
@@ -25,22 +24,8 @@ const loading = ref(true);
 const notice = ref("");
 const stats = ref({ borrows: 0, active: 0, reviews: 0 });
 const fines = ref([]);
-const showPasswordForm = ref(false);
-const passwordLoading = ref(false);
-const passwordMessage = ref("");
-const passwordError = ref("");
-const passwordForm = reactive({ MatKhauCu: "", MatKhauMoi: "", XacNhan: "" });
 
-const roleLabels = {
-  admin: "Quản trị viên",
-  staff: "Nhân viên thư viện",
-  reader: "Độc giả",
-};
-
-// Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
-const roleLabel = computed(
-  () => roleLabels[user.value?.role] || "Độc giả"
-);
+const roleLabel = "Độc giả";
 
 const unpaidFines = computed(() =>
   fines.value.filter((fine) => fine.TrangThaiThanhToan !== "Đã thanh toán")
@@ -67,21 +52,6 @@ function formatDate(value) {
 function sessionFallback() {
   const account = getSession()?.account || {};
 
-  if (isStaff.value) {
-    return {
-      name: account.HoTenNV || account.Email || "Nhân viên",
-      email: account.Email || "—",
-      phone: account.SoDienThoai || "—",
-      address: account.Diachi || "—",
-      code: account.MSNV || account.id || "—",
-      extraLabel: "Chức vụ",
-      extraValue: roleLabel.value,
-      gender: "—",
-      birthday: "—",
-      avatar: resolveMediaUrl(account.HinhAnh),
-    };
-  }
-
   return {
     name:
       [account.HoLot, account.Ten].filter(Boolean).join(" ") ||
@@ -90,9 +60,8 @@ function sessionFallback() {
     email: account.Email || "—",
     phone: account.DienThoai || "—",
     address: account.DiaChi || "—",
-    code: account.MaDocGia || account.id || "—",
     extraLabel: "Vai trò",
-    extraValue: roleLabel.value,
+    extraValue: roleLabel,
     gender: account.Phai || "—",
     birthday: account.NgaySinh || "—",
     avatar: resolveMediaUrl(account.HinhAnh),
@@ -100,29 +69,13 @@ function sessionFallback() {
 }
 
 function mapProfile(data) {
-  if (isStaff.value) {
-    return {
-      name: data.HoTenNV || "Nhân viên",
-      email: data.Email || "—",
-      phone: data.SoDienThoai || "—",
-      address: data.Diachi || "—",
-      code: data.MSNV || "—",
-      extraLabel: "Chức vụ",
-      extraValue: roleLabels[data.ChucVu] || data.ChucVu || roleLabel.value,
-      gender: "—",
-      birthday: "—",
-      avatar: resolveMediaUrl(data.HinhAnh),
-    };
-  }
-
   return {
     name: [data.HoLot, data.Ten].filter(Boolean).join(" ") || "Độc giả",
     email: data.Email || "—",
     phone: data.DienThoai || "—",
     address: data.DiaChi || "—",
-    code: data.MaDocGia || "—",
     extraLabel: "Vai trò",
-    extraValue: roleLabel.value,
+    extraValue: roleLabel,
     gender: data.Phai || "—",
     birthday: data.NgaySinh || "—",
     avatar: resolveMediaUrl(data.HinhAnh),
@@ -130,7 +83,7 @@ function mapProfile(data) {
 }
 
 async function loadStats() {
-  if (isStaff.value || !user.value?.id) return;
+  if (!user.value?.id) return;
 
   const requests = [
     borrowApi.findByReader(user.value.id),
@@ -165,15 +118,12 @@ async function loadProfile() {
   notice.value = "";
 
   try {
-    const response = isStaff.value
-      ? await staffApi.profile()
-      : await readerApi.profile();
-
+    const response = await readerApi.profile();
     profile.value = mapProfile(response.data);
   } catch (error) {
     if (error.status === 401) {
       clearSession();
-      router.push({ path: "/login", query: { redirect: "/profile" } });
+      router.push({ path: "/login", query: { redirect: "/reader/profile" } });
       return;
     }
 
@@ -190,46 +140,6 @@ async function loadProfile() {
   }
 
   await loadStats();
-}
-
-async function changePassword() {
-  passwordError.value = "";
-  passwordMessage.value = "";
-
-  if (!passwordForm.MatKhauCu || !passwordForm.MatKhauMoi) {
-    passwordError.value = "Vui lòng nhập mật khẩu cũ và mật khẩu mới.";
-    return;
-  }
-
-  if (passwordForm.MatKhauMoi.length < 6) {
-    passwordError.value = "Mật khẩu mới phải có ít nhất 6 ký tự.";
-    return;
-  }
-
-  if (passwordForm.MatKhauMoi !== passwordForm.XacNhan) {
-    passwordError.value = "Xác nhận mật khẩu không khớp.";
-    return;
-  }
-
-  passwordLoading.value = true;
-
-  try {
-    const api = isStaff.value ? staffApi : readerApi;
-    await api.changePassword({
-      MatKhauCu: passwordForm.MatKhauCu,
-      MatKhauMoi: passwordForm.MatKhauMoi,
-    });
-
-    passwordMessage.value = "Đổi mật khẩu thành công.";
-    passwordForm.MatKhauCu = "";
-    passwordForm.MatKhauMoi = "";
-    passwordForm.XacNhan = "";
-    showPasswordForm.value = false;
-  } catch (error) {
-    passwordError.value = error.message;
-  } finally {
-    passwordLoading.value = false;
-  }
 }
 
 // Thiet lap vong doi hoac theo doi thay doi de dong bo du lieu va su kien.
@@ -285,84 +195,20 @@ onMounted(loadProfile);
                 <!-- Khoi bo cuc: .page-header__actions -->
                 <div class="page-header__actions">
                   <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
-                  <RouterLink
-                    v-if="!isStaff"
-                    class="btn btn--primary"
-                    to="/borrowed"
-                  >
+                  <RouterLink class="btn btn--primary" to="/borrowed">
                     Sách đã mượn
                   </RouterLink>
                   <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
                   <RouterLink class="btn btn--ghost" to="/books">
                     Khám phá sách
                   </RouterLink>
-                  <!-- Nut thao tac -->
-                  <button
-                    class="btn btn--ghost"
-                    type="button"
-                    @click="showPasswordForm = !showPasswordForm"
-                  >
-                    Đổi mật khẩu
-                  </button>
                 </div>
               </div>
 
               <p v-if="notice" class="profile-notice">{{ notice }}</p>
 
-              <!-- Khoi bo cuc: .profile-notice -->
-              <div v-if="showPasswordForm" class="profile-notice" style="margin-bottom: 16px">
-                <!-- Khoi bo cuc: .admin-form__grid -->
-                <div class="admin-form__grid">
-                  <!-- Truong du lieu: .field -->
-                  <label class="field">
-                    <span class="field__label">Mật khẩu cũ</span>
-                    <input
-                      v-model="passwordForm.MatKhauCu"
-                      class="field__input"
-                      type="password"
-                    />
-                  </label>
-                  <!-- Truong du lieu: .field -->
-                  <label class="field">
-                    <span class="field__label">Mật khẩu mới</span>
-                    <input
-                      v-model="passwordForm.MatKhauMoi"
-                      class="field__input"
-                      type="password"
-                    />
-                  </label>
-                  <!-- Truong du lieu: .field -->
-                  <label class="field">
-                    <span class="field__label">Xác nhận mật khẩu mới</span>
-                    <input
-                      v-model="passwordForm.XacNhan"
-                      class="field__input"
-                      type="password"
-                    />
-                  </label>
-                </div>
-
-                <p v-if="passwordError" style="color: #b42318">{{ passwordError }}</p>
-                <p v-if="passwordMessage" style="color: #067647">{{ passwordMessage }}</p>
-
-                <!-- Nut thao tac -->
-                <button
-                  class="btn btn--primary"
-                  type="button"
-                  :disabled="passwordLoading"
-                  @click="changePassword"
-                >
-                  {{ passwordLoading ? "Đang lưu..." : "Cập nhật mật khẩu" }}
-                </button>
-              </div>
-
               <!-- Khoi bo cuc: .profile-grid -->
               <div class="profile-grid">
-                <!-- Khoi bo cuc: .profile-field -->
-                <div class="profile-field">
-                  <span>Mã tài khoản</span>
-                  <strong>{{ profile.code }}</strong>
-                </div>
                 <!-- Khoi bo cuc: .profile-field -->
                 <div class="profile-field">
                   <span>Email</span>
@@ -396,7 +242,7 @@ onMounted(loadProfile);
               </div>
 
               <!-- Khoi bo cuc: .borrow-summary -->
-              <div v-if="!isStaff" class="borrow-summary profile-summary">
+              <div class="borrow-summary profile-summary">
                 <!-- Thanh phan hien thi mot muc du lieu doc lap. -->
                 <article class="stat-card">
                   <span>Tổng phiếu mượn</span>
@@ -417,7 +263,7 @@ onMounted(loadProfile);
               <!-- Khoi bo cuc: .profile-links -->
               <div class="profile-links">
                 <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
-                <RouterLink v-if="!isStaff" class="profile-link" to="/borrowed">
+                <RouterLink class="profile-link" to="/borrowed">
                   <!-- Khoi bo cuc -->
                   <div>
                     <strong>Tủ sách của tôi</strong>
@@ -442,7 +288,7 @@ onMounted(loadProfile);
               </div>
 
               <!-- Khoi bo cuc: .profile-links -->
-              <div v-if="!isStaff" class="profile-links" style="margin-top: 16px">
+              <div class="profile-links" style="margin-top: 16px">
                 <!-- Khoi bo cuc: .profile-link -->
                 <div class="profile-link" style="cursor: default">
                   <!-- Khoi bo cuc -->
@@ -458,7 +304,7 @@ onMounted(loadProfile);
               </div>
 
               <!-- Khoi bo cuc: .borrow-list -->
-              <div v-if="!isStaff && fines.length" class="borrow-list" style="margin-top: 12px">
+              <div v-if="fines.length" class="borrow-list" style="margin-top: 12px">
                 <!-- Khoi thong tin: .borrow-card -->
                 <article v-for="fine in fines" :key="fine.MaPhat" class="borrow-card">
                   <!-- Khoi bo cuc: .borrow-card__main -->

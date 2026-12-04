@@ -1,20 +1,19 @@
 <script setup>
 // Import cac thu vien, component va dich vu ma component su dung.
 import { computed } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 import { useAuth } from "../../composables/useAuth";
 import { clearSession } from "../../services/auth.service";
+import { portalBasePath } from "../../utils/roles.js";
 
 defineEmits(["toggle"]);
 
-const route = useRoute();
 const router = useRouter();
 const { user, role } = useAuth();
 
-// Trang tổng quan theo đúng cổng đang truy cập (/admin hoặc /staff).
-const dashboardPath = computed(() =>
-  route.path.startsWith("/staff") ? "/staff/dashboard" : "/admin/dashboard"
-);
+// Trang tổng quan và hồ sơ theo đúng cổng của vai trò (/admin hoặc /staff).
+const dashboardPath = computed(() => `${portalBasePath(role.value)}/dashboard`);
+const profilePath = computed(() => `${portalBasePath(role.value)}/profile`);
 
 // Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
 const roleLabel = computed(
@@ -60,7 +59,6 @@ function handleLogout() {
         </span>
         <span class="admin-brand__text">
           <strong>{{ portalName }}</strong>
-          <span>Bảng điều khiển</span>
         </span>
       </RouterLink>
     </div>
@@ -71,6 +69,15 @@ function handleLogout() {
         <strong>{{ user?.name || "Quản trị viên" }}</strong>
         <span>{{ roleLabel }}</span>
       </span>
+
+      <RouterLink
+        class="admin-topbar__link"
+        :to="profilePath"
+        aria-label="Xem hồ sơ cá nhân"
+      >
+        <i class="bi bi-person-circle" aria-hidden="true"></i>
+        <span>Hồ sơ cá nhân</span>
+      </RouterLink>
 
       <!-- Nut kich hoat mot hanh dong cua nguoi dung. -->
       <button

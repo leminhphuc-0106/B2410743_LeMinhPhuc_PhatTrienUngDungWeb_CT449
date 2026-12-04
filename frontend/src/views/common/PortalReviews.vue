@@ -4,10 +4,12 @@ import { computed, onMounted, ref } from "vue";
 import PortalPageHeader from "../../components/common/PortalPageHeader.vue";
 import PortalPanel from "../../components/common/PortalPanel.vue";
 import PortalTable from "../../components/common/PortalTable.vue";
+import { useAuth } from "../../composables/useAuth";
 import { reviewApi } from "../../services/api.service.js";
 import { formatDate, initials, readerName } from "../../utils/format";
 
 // Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
+const { isAdmin } = useAuth();
 const rows = ref([]);
 const loading = ref(true);
 const error = ref("");
@@ -15,14 +17,16 @@ const notice = ref("");
 const query = ref("");
 
 // Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
-const columns = [
+const columns = computed(() => [
   { key: "reviewer", label: "Độc giả" },
   { key: "book", label: "Sách" },
   { key: "stars", label: "Số sao", align: "right", width: "100px" },
   { key: "content", label: "Nhận xét" },
   { key: "date", label: "Ngày", align: "right", width: "120px" },
-  { key: "actions", label: "Thao tác", align: "right", width: "110px" },
-];
+  ...(isAdmin.value
+    ? [{ key: "actions", label: "Thao tác", align: "right", width: "110px" }]
+    : []),
+]);
 
 const filtered = computed(() => {
   const keyword = query.value.trim().toLowerCase();
@@ -52,6 +56,8 @@ async function loadData() {
 }
 
 async function removeReview(row) {
+  if (!isAdmin.value) return;
+
   if (!window.confirm("Xóa đánh giá này?")) return;
 
   error.value = "";

@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import AuthShell from '../components/AuthShell.vue'
 import { authApi } from '../services/api.service.js'
 import { clearSession, saveSession } from '../services/auth.service.js'
+import { isPortalRole, landingPath, portalBasePath } from '../utils/roles.js'
 
 // Lưu trạng thái điều hướng
 const router = useRouter()
@@ -21,18 +22,15 @@ const redirectTarget = computed(() => {
   return typeof target === 'string' && target.startsWith('/') ? target : ''
 })
 
-// Xác định trang đích theo vai trò: quản trị viên/nhân viên vào thẳng dashboard.
-// Ham xu ly nghiep vu, tuong tac nguoi dung va luong du lieu cua component.
+// Xác định trang đích theo vai trò. Admin/staff chỉ được vào đúng cổng của mình,
+// các vai trò còn lại quay về trang được yêu cầu trước đó (mặc định trang chủ).
 function resolveLanding(role) {
   const target = redirectTarget.value
-  const isAdminRole = role === 'admin'
-  const isStaffRole = isAdminRole || role === 'staff'
 
-  if (isStaffRole) {
-    // Admin vào cổng /admin, nhân viên vào cổng /staff.
-    const base = isAdminRole ? '/admin' : '/staff'
+  if (isPortalRole(role)) {
+    const base = portalBasePath(role)
     const inOwnArea = target === base || target.startsWith(`${base}/`)
-    return inOwnArea ? target : `${base}/dashboard`
+    return inOwnArea ? target : landingPath(role)
   }
 
   return target || '/'

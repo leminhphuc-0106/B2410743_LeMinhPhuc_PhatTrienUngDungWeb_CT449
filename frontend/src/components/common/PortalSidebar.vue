@@ -26,6 +26,7 @@ const portalName = computed(() =>
 
 // Mỗi vai trò có tiền tố đường dẫn riêng để hai cổng không trùng URL.
 const basePath = computed(() => (admin.value ? "/admin" : "/staff"));
+const profilePath = computed(() => `${basePath.value}/profile`);
 
 const menu = computed(() => [
   { to: `${basePath.value}/dashboard`, label: "Tổng quan", icon: "bi-grid-1x2" },
@@ -97,6 +98,19 @@ function isActive(item) {
           <span class="admin-nav__tag">Admin</span>
         </RouterLink>
       </template>
+
+      <span class="admin-nav__label admin-nav__label--spaced">
+        Tài khoản
+      </span>
+      <RouterLink
+        class="admin-nav__link"
+        :class="{ 'is-active': isActive({ to: profilePath }) }"
+        :to="profilePath"
+        @click="$emit('close')"
+      >
+        <i class="bi bi-person-circle" aria-hidden="true"></i>
+        Hồ sơ cá nhân
+      </RouterLink>
     </nav>
 
     <!-- Khoi bo cuc: .admin-sidebar__foot -->

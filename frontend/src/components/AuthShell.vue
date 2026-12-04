@@ -38,10 +38,7 @@ defineProps({
       <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
       <RouterLink class="auth__brand" :to="brandTo">
         <span class="brand__mark" aria-hidden="true">T</span>
-        <span class="brand__name">
-          Thư Viện Số
-          <span>Library System</span>
-        </span>
+        <span class="brand__name">Thư viện tri thức</span>
       </RouterLink>
 
       <!-- Khoi bo cuc: .auth__intro -->
@@ -72,10 +69,7 @@ defineProps({
       <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
       <RouterLink class="auth__mobile-brand" :to="brandTo">
         <span class="brand__mark" aria-hidden="true">T</span>
-        <span class="brand__name">
-          Thư Viện Số
-          <span>Library System</span>
-        </span>
+        <span class="brand__name">Thư viện tri thức</span>
       </RouterLink>
 
       <!-- Khoi bo cuc: .auth__form-wrap -->

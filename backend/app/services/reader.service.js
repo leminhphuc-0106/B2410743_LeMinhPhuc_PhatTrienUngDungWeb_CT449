@@ -109,16 +109,6 @@ class ReaderService {
     );
   }
 
-// Hàm changePassword (cập nhật mật khẩu đã băm).
-  async changePassword(id, hashedPassword) {
-    if (!ObjectId.isValid(id)) return null;
-
-    return await this.Reader.findOneAndUpdate(
-      { MaDocGia: new ObjectId(id) },
-      { $set: { MatKhau: hashedPassword } },
-      { returnDocument: "after" }
-    );
-  }
 }
 
 module.exports = ReaderService;

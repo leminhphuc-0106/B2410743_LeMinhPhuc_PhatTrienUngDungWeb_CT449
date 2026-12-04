@@ -6,9 +6,9 @@ import BookCard from '../components/BookCard.vue'
 import SiteHeader from '../components/SiteHeader.vue'
 import SiteFooter from '../components/SiteFooter.vue'
 import { useAuth } from '../composables/useAuth.js'
-import { bookApi, categoryApi, readerBookApi } from '../services/api.service.js'
+import { categoryApi, readerBookApi } from '../services/api.service.js'
 
-const { isAuthenticated, isStaff } = useAuth()
+const { isAuthenticated } = useAuth()
 
 // Khai bao du lieu phan ung dieu khien trang thai va noi dung hien thi.
 const books = ref([])
@@ -24,14 +24,6 @@ const carousel = ref(null)
 // Lấy cuốn sách nổi bật đầu tiên để làm nội dung giới thiệu trang chủ.
 // Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
 const heroBook = computed(() => featuredBooks.value[0] || books.value[0] || null)
-
-// Tính tổng số quyển sách còn lại trong kho.
-const availableBooks = computed(() =>
-  books.value.reduce(
-    (total, book) => total + (Number(book.SoQuyenConLai) || 0),
-    0
-  )
-)
 
 // Lọc sách theo thể loại và từ khóa; mặc định hiển thị sách nổi bật.
 const filteredBooks = computed(() => {
@@ -113,7 +105,7 @@ async function loadData() {
   error.value = ''
 
   const [bookResult, categoryResult, featuredResult] = await Promise.allSettled([
-    isStaff.value ? bookApi.findAll() : readerBookApi.findAll(),
+    readerBookApi.findAll(),
     categoryApi.findAll(),
     readerBookApi.featured({ limit: 12 }),
   ])
@@ -236,7 +228,7 @@ onBeforeUnmount(() => {
               <RouterLink
                 v-if="isAuthenticated"
                 class="btn btn--outline-light"
-                to="/profile"
+                to="/reader/profile"
               >
                 Hồ sơ của tôi
               </RouterLink>
@@ -245,7 +237,7 @@ onBeforeUnmount(() => {
               </RouterLink>
             </div>
 
-            <!-- Thống kê tổng quan về kho sách, thể loại và số bản còn lại. -->
+            <!-- Thống kê tổng quan về kho sách và thể loại. -->
             <div class="hero__stats">
               <!-- Khoi bo cuc -->
               <div>
@@ -257,11 +249,6 @@ onBeforeUnmount(() => {
                 <strong>{{ categories.length }}</strong>
                 <span>thể loại</span>
               </div>
-              <!-- Khoi bo cuc -->
-              <div>
-                <strong>{{ availableBooks }}</strong>
-                <span>bản sẵn có</span>
-              </div>
             </div>
           </div>
         </section>
@@ -272,10 +259,8 @@ onBeforeUnmount(() => {
           <div class="section__head">
             <!-- Khoi bo cuc -->
             <div>
-              <span class="kicker">Danh mục</span>
               <h2 class="section__title">Khám phá danh mục</h2>
             </div>
-            <span class="section__note">{{ categories.length }} thể loại</span>
           </div>
 
           <!-- Danh sách nút chọn thể loại và trạng thái tải danh mục. -->
@@ -310,7 +295,6 @@ onBeforeUnmount(() => {
           <div class="section__head section__head--tools">
             <!-- Khoi bo cuc -->
             <div>
-              <span class="kicker">Bộ sưu tập</span>
               <h2 class="section__title">Sách nổi bật</h2>
             </div>
 
@@ -408,7 +392,7 @@ onBeforeUnmount(() => {
         <section id="benefits" class="section">
           <!-- Khoi bo cuc: .section__head -->
           <div class="section__head section__head--center">
-            <span class="kicker">Tiện ích</span>
+            <span class="kicker kicker--prominent">Tiện ích</span>
             <h2 class="section__title">Những tiện ích khi sử dụng thư viện trực tuyến</h2>
           </div>
 
@@ -484,7 +468,7 @@ onBeforeUnmount(() => {
             <div class="cta__actions">
               <template v-if="isAuthenticated">
                 <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
-                <RouterLink class="btn btn--light" to="/profile">
+                <RouterLink class="btn btn--light" to="/reader/profile">
                   Hồ sơ của tôi
                 </RouterLink>
                 <!-- Component con cung cap giao dien hoac du lieu theo chuc nang cu the. -->
