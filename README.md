@@ -1,4 +1,4 @@
-<div align="center">
+<div>
 
 # ĐỒ ÁN MÔN HỌC CT449
 ## PHÁT TRIỂN ỨNG DỤNG WEB
