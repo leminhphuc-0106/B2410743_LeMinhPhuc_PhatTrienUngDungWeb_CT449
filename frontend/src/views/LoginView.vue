@@ -40,7 +40,7 @@ function resolveLanding(role) {
 // Danh sách các tính năng chính được hiển thị tại giao diện đăng nhập.
 const features = [
   'Một cổng đăng nhập duy nhất',
-  'Mượn và gia hạn sách trực tuyến',
+  'Mượn sách trực tuyến',
   'Theo dõi lịch sử đọc và phiếu mượn',
 ]
 

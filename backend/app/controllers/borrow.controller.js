@@ -153,7 +153,7 @@ exports.approve = async (req, res, next) => {
   }
 };
 
-// Hàm reject (từ chối yêu cầu mượn / gia hạn).
+// Hàm reject (từ chối yêu cầu mượn).
 exports.reject = async (req, res, next) => {
   try {
     const borrowService = new BorrowService(MongoDB.client);
@@ -170,64 +170,6 @@ exports.reject = async (req, res, next) => {
   } catch (error) {
     console.error("Reject borrow error:", error);
     return next(new ApiError(400, error.message || "Lỗi khi từ chối yêu cầu."));
-  }
-};
-
-// Hàm requestRenew (độc giả gửi yêu cầu gia hạn).
-exports.requestRenew = async (req, res, next) => {
-  try {
-    const borrowService = new BorrowService(MongoDB.client);
-
-    if (req.user?.accountType === "docgia") {
-      const borrow = await borrowService.findById(req.params.id);
-
-      if (!borrow) {
-        return next(new ApiError(404, "Không tìm thấy phiếu mượn."));
-      }
-
-      if (String(borrow.MaDocGia) !== String(req.user.id)) {
-        return next(
-          new ApiError(403, "Bạn chỉ có thể gia hạn phiếu mượn của mình.")
-        );
-      }
-    }
-
-    const result = await borrowService.requestRenew(req.params.id);
-
-    if (!result) {
-      return next(new ApiError(404, "Không tìm thấy phiếu mượn."));
-    }
-
-    return res.send({
-      message: "Gửi yêu cầu gia hạn thành công.",
-      data: result,
-    });
-  } catch (error) {
-    console.error("Request renew error:", error);
-    return next(new ApiError(400, error.message || "Lỗi khi gửi yêu cầu gia hạn."));
-  }
-};
-
-// Hàm approveRenew (phê duyệt gia hạn).
-exports.approveRenew = async (req, res, next) => {
-  try {
-    const borrowService = new BorrowService(MongoDB.client);
-    const result = await borrowService.approveRenew(
-      req.params.id,
-      req.body.NgayHenTraMoi
-    );
-
-    if (!result) {
-      return next(new ApiError(404, "Không tìm thấy phiếu mượn."));
-    }
-
-    return res.send({
-      message: "Phê duyệt gia hạn thành công.",
-      data: result,
-    });
-  } catch (error) {
-    console.error("Approve renew error:", error);
-    return next(new ApiError(400, error.message || "Lỗi khi phê duyệt gia hạn."));
   }
 };
 

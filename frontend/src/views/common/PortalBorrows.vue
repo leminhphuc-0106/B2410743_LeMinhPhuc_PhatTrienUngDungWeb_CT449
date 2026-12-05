@@ -75,10 +75,6 @@ function canApprove(row) {
   return row.TrangThai === "ChoDuyet";
 }
 
-function canRenewApprove(row) {
-  return row.TrangThaiGiaHan === "ChoDuyet";
-}
-
 function canReturn(row) {
   return (
     !row.NgayTra &&
@@ -112,10 +108,6 @@ function reject(row) {
   if (reason === null) return;
 
   runAction(row, () => borrowApi.reject(row.MaTheoDoi, { LyDoTuChoi: reason }));
-}
-
-function approveRenew(row) {
-  runAction(row, () => borrowApi.approveRenew(row.MaTheoDoi, {}));
 }
 
 function returnBook(row) {
@@ -230,9 +222,6 @@ onMounted(loadData);
           <span class="admin-tag" :class="statusTone[borrowStatus(row).tone]">
             {{ borrowStatusLabel(row.TrangThai) !== "Đang mượn" ? borrowStatusLabel(row.TrangThai) : borrowStatus(row).label }}
           </span>
-          <span v-if="row.TrangThaiGiaHan === 'ChoDuyet'" class="admin-cell-muted" style="display: block; font-size: 11px;">
-            Yêu cầu gia hạn
-          </span>
         </template>
 
         <template #cell-actions="{ row }">
@@ -257,16 +246,6 @@ onMounted(loadData);
               @click="reject(row)"
             >
               Từ chối
-            </button>
-            <!-- Nut thao tac -->
-            <button
-              v-if="canRenewApprove(row)"
-              class="btn btn--ghost btn--sm"
-              type="button"
-              :disabled="actionLoading === row.MaTheoDoi"
-              @click="approveRenew(row)"
-            >
-              Duyệt gia hạn
             </button>
             <!-- Nut thao tac -->
             <button

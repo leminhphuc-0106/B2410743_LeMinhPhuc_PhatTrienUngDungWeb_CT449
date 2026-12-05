@@ -38,7 +38,6 @@ const blankForm = {
   MaNXB: "",
   DonGia: "",
   SoQuyen: "",
-  SoQuyenConLai: "",
   NamXuatBan: "",
   HinhAnh: "",
   TinhTrang: "Moi",
@@ -128,7 +127,6 @@ async function openEdit(row) {
     MaNXB: row.MaNXB ?? "",
     DonGia: row.DonGia ?? "",
     SoQuyen: row.SoQuyen ?? "",
-    SoQuyenConLai: row.SoQuyenConLai ?? "",
     NamXuatBan: row.NamXuatBan ?? "",
     HinhAnh: row.HinhAnh || "",
     TinhTrang: row.TinhTrang || "Moi",
@@ -152,7 +150,6 @@ function bookPayload() {
     MaNXB: form.MaNXB,
     DonGia: form.DonGia,
     SoQuyen: form.SoQuyen,
-    SoQuyenConLai: form.SoQuyenConLai,
     NamXuatBan: form.NamXuatBan,
     HinhAnh: form.HinhAnh.trim() || null,
     TinhTrang: form.TinhTrang,
@@ -189,18 +186,18 @@ async function submitCreate() {
 }
 
 async function adjustStock(row) {
+  const total = Number(row.SoQuyen) || 0;
+  const remaining = Number(row.SoQuyenConLai) || 0;
+  const borrowed = Math.max(0, total - remaining);
   const value = window.prompt(
-    `Nhập số quyển còn lại cho "${row.TenSach}" (tổng ${row.SoQuyen ?? 0}):`,
-    String(row.SoQuyenConLai ?? 0)
+    `Nhập tổng số quyển cho "${row.TenSach}" (đang mượn ${borrowed}):`,
+    String(total)
   );
 
   if (value === null) return;
 
   try {
-    await bookApi.updateStock(row.MaSach, {
-      SoQuyen: row.SoQuyen,
-      SoQuyenConLai: value,
-    });
+    await bookApi.updateStock(row.MaSach, { SoQuyen: value });
     formSuccess.value = "Cập nhật số lượng sách thành công.";
     await loadData();
   } catch (err) {
@@ -458,25 +455,13 @@ onMounted(loadData);
 
           <!-- Truong du lieu: .field -->
           <label class="field">
-            <span class="field__label">Số quyển</span>
+            <span class="field__label">Số quyển tối đa</span>
             <input
               v-model="form.SoQuyen"
               class="field__input"
               type="number"
               min="0"
               placeholder="1"
-            />
-          </label>
-
-          <!-- Truong du lieu: .field -->
-          <label class="field">
-            <span class="field__label">Số quyển còn lại</span>
-            <input
-              v-model="form.SoQuyenConLai"
-              class="field__input"
-              type="number"
-              min="0"
-              placeholder="Mặc định bằng số quyển"
             />
           </label>
 

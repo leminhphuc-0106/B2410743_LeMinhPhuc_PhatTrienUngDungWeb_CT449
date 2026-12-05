@@ -9,7 +9,6 @@ const BORROW_STATUS = {
 };
 
 const DEFAULT_LOAN_DAYS = 15;
-const DEFAULT_RENEW_DAYS = 14;
 const MAX_ACTIVE_BORROWS = 5;
 
 class BorrowService {
@@ -251,83 +250,13 @@ class BorrowService {
 
     if (!borrow) return null;
 
-    if (borrow.TrangThai !== BORROW_STATUS.PENDING && borrow.TrangThaiGiaHan !== "ChoDuyet") {
+    if (borrow.TrangThai !== BORROW_STATUS.PENDING) {
       throw new Error("Không có yêu cầu nào đang chờ để từ chối");
     }
 
-    const isRenew = borrow.TrangThaiGiaHan === "ChoDuyet";
-
-    const update = isRenew
-      ? { TrangThaiGiaHan: "TuChoi", LyDoTuChoiGiaHan: LyDoTuChoi }
-      : { TrangThai: BORROW_STATUS.REJECTED, LyDoTuChoi };
-
     return await this.Borrow.findOneAndUpdate(
       { MaTheoDoi: maTheoDoi },
-      { $set: update },
-      { returnDocument: "after" }
-    );
-  }
-
-  // Hàm requestRenew (độc giả gửi yêu cầu gia hạn).
-  async requestRenew(id) {
-    const maTheoDoi = this.toMaTheoDoi(id);
-
-    if (maTheoDoi === null) return null;
-
-    const borrow = await this.findById(maTheoDoi);
-
-    if (!borrow) return null;
-
-    if (borrow.NgayTra || borrow.TrangThai === BORROW_STATUS.RETURNED) {
-      throw new Error("Sách đã được trả, không thể gia hạn");
-    }
-
-    if (borrow.TrangThaiGiaHan === "ChoDuyet") {
-      throw new Error("Yêu cầu gia hạn đang chờ xử lý");
-    }
-
-    const base = borrow.NgayHenTra ? new Date(borrow.NgayHenTra) : new Date();
-
-    return await this.Borrow.findOneAndUpdate(
-      { MaTheoDoi: maTheoDoi },
-      {
-        $set: {
-          TrangThaiGiaHan: "ChoDuyet",
-          NgayHenTraMoi: this.addDays(base, DEFAULT_RENEW_DAYS),
-        },
-      },
-      { returnDocument: "after" }
-    );
-  }
-
-  // Hàm approveRenew (phê duyệt gia hạn).
-  async approveRenew(id, NgayHenTraMoi) {
-    const maTheoDoi = this.toMaTheoDoi(id);
-
-    if (maTheoDoi === null) return null;
-
-    const borrow = await this.findById(maTheoDoi);
-
-    if (!borrow) return null;
-
-    if (borrow.TrangThaiGiaHan !== "ChoDuyet") {
-      throw new Error("Không có yêu cầu gia hạn đang chờ");
-    }
-
-    const base = borrow.NgayHenTra ? new Date(borrow.NgayHenTra) : new Date();
-    const ngayHenTra =
-      (NgayHenTraMoi && toDate(NgayHenTraMoi)) ||
-      (borrow.NgayHenTraMoi ? new Date(borrow.NgayHenTraMoi) : this.addDays(base, DEFAULT_RENEW_DAYS));
-
-    return await this.Borrow.findOneAndUpdate(
-      { MaTheoDoi: maTheoDoi },
-      {
-        $set: {
-          TrangThaiGiaHan: "DaDuyet",
-          NgayHenTra: ngayHenTra,
-          NgayGiaHan: new Date(),
-        },
-      },
+      { $set: { TrangThai: BORROW_STATUS.REJECTED, LyDoTuChoi } },
       { returnDocument: "after" }
     );
   }
@@ -409,11 +338,7 @@ class BorrowService {
           NgayTra: 1,
           NgayHenTra: 1,
           TrangThai: 1,
-          TrangThaiGiaHan: 1,
-          NgayHenTraMoi: 1,
-          NgayGiaHan: 1,
           LyDoTuChoi: 1,
-          LyDoTuChoiGiaHan: 1,
           HoLot: "$docGia.HoLot",
           Ten: "$docGia.Ten",
           Email: "$docGia.Email",
@@ -617,7 +542,7 @@ class BorrowService {
   async getActivityStats() {
     const now = new Date();
 
-    const [total, returned, borrowing, pending, rejected, overdue, renewPending] =
+    const [total, returned, borrowing, pending, rejected, overdue] =
       await Promise.all([
         this.Borrow.countDocuments(),
         this.Borrow.countDocuments({ TrangThai: BORROW_STATUS.RETURNED }),
@@ -629,10 +554,9 @@ class BorrowService {
           NgayHenTra: { $lt: now },
           TrangThai: { $in: [BORROW_STATUS.BORROWING, BORROW_STATUS.APPROVED] },
         }),
-        this.Borrow.countDocuments({ TrangThaiGiaHan: "ChoDuyet" }),
       ]);
 
-    return { total, returned, borrowing, pending, rejected, overdue, renewPending };
+    return { total, returned, borrowing, pending, rejected, overdue };
   }
 }
 

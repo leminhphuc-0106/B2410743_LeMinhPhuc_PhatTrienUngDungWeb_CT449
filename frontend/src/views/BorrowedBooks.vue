@@ -14,8 +14,6 @@ const { user } = useAuth();
 const borrows = ref([]);
 const loading = ref(true);
 const error = ref("");
-const notice = ref("");
-const actionId = ref(null);
 
 // Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
 const borrowedCount = computed(
@@ -57,31 +55,6 @@ function status(item) {
   }
 
   return { label: "Đang mượn", tone: "neutral" };
-}
-
-function canRenew(item) {
-  return (
-    !item.NgayTra &&
-    item.TrangThai !== "TuChoi" &&
-    item.TrangThai !== "ChoDuyet" &&
-    item.TrangThaiGiaHan !== "ChoDuyet"
-  );
-}
-
-async function requestRenew(item) {
-  actionId.value = item.MaTheoDoi;
-  error.value = "";
-  notice.value = "";
-
-  try {
-    await borrowApi.requestRenew(item.MaTheoDoi);
-    notice.value = `Đã gửi yêu cầu gia hạn cho phiếu #${item.MaTheoDoi}.`;
-    await loadData();
-  } catch (err) {
-    error.value = err.message;
-  } finally {
-    actionId.value = null;
-  }
 }
 
 async function loadData() {
@@ -134,11 +107,6 @@ onMounted(loadData);
             </RouterLink>
           </template>
         </PageHeader>
-
-        <!-- Khoi bo cuc: .profile-notice -->
-        <div v-if="notice" class="profile-notice" role="status">
-          {{ notice }}
-        </div>
 
         <!-- Khoi bo cuc: .borrow-summary -->
         <div class="borrow-summary borrow-summary--highlight">
@@ -225,17 +193,6 @@ onMounted(loadData);
 
             <!-- Component: StatusPill -->
             <StatusPill :label="status(item).label" :tone="status(item).tone" />
-
-            <!-- Nut thao tac -->
-            <button
-              v-if="canRenew(item)"
-              class="btn btn--ghost"
-              type="button"
-              :disabled="actionId === item.MaTheoDoi"
-              @click="requestRenew(item)"
-            >
-              {{ actionId === item.MaTheoDoi ? "Đang gửi..." : "Gia hạn" }}
-            </button>
           </article>
         </div>
 

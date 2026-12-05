@@ -35,7 +35,6 @@ const activity = ref({
   pending: 0,
   rejected: 0,
   overdue: 0,
-  renewPending: 0,
 });
 
 // Gia tri hoac cau hinh duoc tinh toan va tai su dung cho giao dien.
@@ -236,7 +235,7 @@ onMounted(loadData);
       <!-- Component: PortalStatCard -->
       <PortalStatCard
         label="Yêu cầu chờ duyệt"
-        :value="activity.pending + activity.renewPending"
+        :value="activity.pending"
         icon="bi-inbox"
         :loading="loading"
       />

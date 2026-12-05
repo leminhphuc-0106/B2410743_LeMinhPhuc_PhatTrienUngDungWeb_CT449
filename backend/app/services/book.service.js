@@ -28,12 +28,15 @@ class BookService {
   async create(payload) {
     const book = this.extractBookData(payload);
 
+    delete book.SoQuyenConLai;
+
     if (book.DonGia === undefined) book.DonGia = 0;
     if (book.SoQuyen === undefined) book.SoQuyen = 1;
-    if (book.SoQuyenConLai === undefined) {
-      book.SoQuyenConLai = book.SoQuyen;
+    if (book.SoQuyen < 0) {
+      throw new Error("Số quyển không được âm.");
     }
 
+    book.SoQuyenConLai = book.SoQuyen;
     book.MaSach = new ObjectId();
 
     const result = await this.Book.insertOne(book);
@@ -213,11 +216,39 @@ class BookService {
     return result[0] || null;
   }
 
+// Hàm getBorrowedCount (số quyển đang được mượn, không thể giảm tổng dưới mức này).
+  getBorrowedCount(book) {
+    const total = Number(book?.SoQuyen) || 0;
+    const remaining = Number(book?.SoQuyenConLai) || 0;
+
+    return Math.max(0, total - remaining);
+  }
+
 // Hàm update.
   async update(id, payload) {
     if (!ObjectId.isValid(id)) return null;
 
+    const book = await this.Book.findOne({ MaSach: new ObjectId(id) });
+
+    if (!book) return null;
+
     const update = this.extractBookData(payload);
+
+    delete update.SoQuyenConLai;
+
+    if (update.SoQuyen !== undefined) {
+      const borrowed = this.getBorrowedCount(book);
+
+      if (update.SoQuyen < 0) {
+        throw new Error("Số quyển không được âm.");
+      }
+
+      if (update.SoQuyen < borrowed) {
+        throw new Error(`Số quyển tối đa không được nhỏ hơn số đang mượn (${borrowed}).`);
+      }
+
+      update.SoQuyenConLai = update.SoQuyen - borrowed;
+    }
 
     if (Object.keys(update).length === 0) {
       return await this.findById(id);
@@ -253,7 +284,7 @@ class BookService {
     return result;
   }
 
-// Hàm updateStock (cập nhật số lượng sách).
+// Hàm updateStock (cập nhật tổng số quyển, số còn lại được tính tự động).
   async updateStock(id, payload) {
     if (!ObjectId.isValid(id)) return null;
 
@@ -262,27 +293,24 @@ class BookService {
     if (!book) return null;
 
     const SoQuyen = toNumber(payload.SoQuyen);
-    const SoQuyenConLai = toNumber(payload.SoQuyenConLai);
 
-    const update = {};
-
-    if (SoQuyen !== undefined) update.SoQuyen = SoQuyen;
-    if (SoQuyenConLai !== undefined) update.SoQuyenConLai = SoQuyenConLai;
-
-    const finalTotal = update.SoQuyen ?? book.SoQuyen ?? 0;
-    const finalRemaining = update.SoQuyenConLai ?? book.SoQuyenConLai ?? 0;
-
-    if (finalRemaining < 0) {
-      throw new Error("Số quyển còn lại không được âm.");
+    if (SoQuyen === undefined) {
+      throw new Error("Số quyển không hợp lệ.");
     }
 
-    if (finalRemaining > finalTotal) {
-      throw new Error("Số quyển còn lại không được vượt quá tổng số quyển.");
+    if (SoQuyen < 0) {
+      throw new Error("Số quyển không được âm.");
+    }
+
+    const borrowed = this.getBorrowedCount(book);
+
+    if (SoQuyen < borrowed) {
+      throw new Error(`Số quyển tối đa không được nhỏ hơn số đang mượn (${borrowed}).`);
     }
 
     return await this.Book.findOneAndUpdate(
       { MaSach: new ObjectId(id) },
-      { $set: update },
+      { $set: { SoQuyen, SoQuyenConLai: SoQuyen - borrowed } },
       { returnDocument: "after" }
     );
   }

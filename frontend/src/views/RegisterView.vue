@@ -6,7 +6,7 @@ import { authApi } from '../services/api.service.js'
 
 const features = [
   'Tạo tài khoản độc giả trong vài phút',
-  'Mượn sách và gia hạn trực tuyến',
+  'Mượn sách trực tuyến',
   'Nhận thông báo về phiếu mượn và phí phạt',
 ]
 

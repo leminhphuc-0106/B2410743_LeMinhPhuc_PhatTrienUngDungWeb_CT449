@@ -204,12 +204,6 @@ export const borrowApi = {
   reject(id, payload) {
     return api.put(`/api/borrowings/${id}/reject`, payload);
   },
-  requestRenew(id) {
-    return api.put(`/api/borrowings/${id}/renew`);
-  },
-  approveRenew(id, payload) {
-    return api.put(`/api/borrowings/${id}/approve-renew`, payload);
-  },
   returnBook(id) {
     return api.put(`/api/borrowings/${id}/return`, {});
   },
