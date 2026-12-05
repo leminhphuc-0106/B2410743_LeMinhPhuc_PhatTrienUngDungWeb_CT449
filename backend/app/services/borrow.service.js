@@ -8,8 +8,9 @@ const BORROW_STATUS = {
   REJECTED: "TuChoi",
 };
 
-const DEFAULT_LOAN_DAYS = 30;
+const DEFAULT_LOAN_DAYS = 15;
 const DEFAULT_RENEW_DAYS = 14;
+const MAX_ACTIVE_BORROWS = 5;
 
 class BorrowService {
   // Hàm khởi tạo.
@@ -67,6 +68,34 @@ class BorrowService {
     });
   }
 
+  // Hàm countActiveBorrows (đếm số sách chưa trả của độc giả).
+  async countActiveBorrows(MaDocGia, excludeMaTheoDoi = null) {
+    const filter = {
+      MaDocGia,
+      NgayTra: null,
+      TrangThai: {
+        $in: [BORROW_STATUS.PENDING, BORROW_STATUS.APPROVED, BORROW_STATUS.BORROWING],
+      },
+    };
+
+    if (excludeMaTheoDoi !== null && excludeMaTheoDoi !== undefined) {
+      filter.MaTheoDoi = { $ne: excludeMaTheoDoi };
+    }
+
+    return await this.Borrow.countDocuments(filter);
+  }
+
+  // Hàm assertCanBorrow (kiểm tra giới hạn mượn tối đa).
+  async assertCanBorrow(MaDocGia, excludeMaTheoDoi = null) {
+    const activeCount = await this.countActiveBorrows(MaDocGia, excludeMaTheoDoi);
+
+    if (activeCount >= MAX_ACTIVE_BORROWS) {
+      throw new Error(
+        `Mỗi độc giả chỉ được mượn tối đa ${MAX_ACTIVE_BORROWS} cuốn cùng lúc. Vui lòng trả bớt sách trước khi mượn thêm`
+      );
+    }
+  }
+
   // Hàm getNextMaTheoDoi.
   async getNextMaTheoDoi() {
     const result = await this.Counter.findOneAndUpdate(
@@ -96,6 +125,10 @@ class BorrowService {
 
     if (!book.SoQuyenConLai || book.SoQuyenConLai < 1) {
       throw new Error("Sách hiện không còn bản để mượn");
+    }
+
+    if (!borrow.NgayTra) {
+      await this.assertCanBorrow(borrow.MaDocGia);
     }
 
     borrow.MaTheoDoi = await this.getNextMaTheoDoi();
@@ -145,6 +178,8 @@ class BorrowService {
       throw new Error("Sách hiện không còn bản để mượn");
     }
 
+    await this.assertCanBorrow(borrow.MaDocGia);
+
     borrow.MaTheoDoi = await this.getNextMaTheoDoi();
     borrow.TrangThai = BORROW_STATUS.PENDING;
     borrow.NgayTra = null;
@@ -178,6 +213,8 @@ class BorrowService {
     if (!book || !book.SoQuyenConLai || book.SoQuyenConLai < 1) {
       throw new Error("Sách hiện không còn bản để mượn");
     }
+
+    await this.assertCanBorrow(borrow.MaDocGia, maTheoDoi);
 
     const ngayMuon = borrow.NgayMuon ? new Date(borrow.NgayMuon) : new Date();
     const update = {
